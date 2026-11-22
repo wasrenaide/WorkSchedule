@@ -213,6 +213,7 @@
     ['운동', '끄면 운동 칸과 "운동 n/7" 표시가 사라지고, 운동 횟수 조건 없이 근무시간만 배분해요.'],
     ['운동 목표 횟수', '한 달에 운동하려는 횟수예요(기본 7번). 토요일 운동도 들어가요. 모자라면 빨갛게 알려줘요.'],
     ['지난 기록 지우기', '누르면 지울 달을 고르는 창이 떠요. 이번 달과 앞으로의 달은 지우지 않고, 이 폰에 기록이 남아 있는 지난 달만 목록에 떠요(없으면 ‘지울 달 없음’). 이 폰에서 지워지고, 서버에도 지우려면 지운 뒤 ☁ 서버 저장을 눌러요. 저장 전에는 "저장 안 한 변경 되돌리기"로 복구할 수 있고, 저장하면 되돌릴 수 없어요. 기록이 없는 지난 달은 빈 달로 보여요.'],
+    ['기기 이름', '이 기기를 부르는 이름이에요. 서버에 저장할 때 같이 올라가서, 다른 기기에서 "아이패드에서 5분 전에 저장했어요"처럼 누가 바꿨는지 보여줘요. 정하지 않으면 아이폰·아이패드·맥 등으로 자동으로 붙어요.'],
     ['앱 업데이트', '새 버전이 있는지 확인해요. 갱신해도 근무 기록과 설정은 그대로 남아요.'],
     ['관리자', '사용자 관리와 월별 필수 근무시간을 입력하는 페이지예요. 관리자 비밀번호가 있어야 들어갈 수 있어요.']
   ];
@@ -224,6 +225,15 @@
     e.innerHTML = '<div class="hbox"><b>' + name + '</b><p>' + t + '</p><small>아무 데나 누르면 닫혀요</small></div>';
     e.addEventListener('click', function () { e.remove(); });
     document.body.appendChild(e);
+  }
+  function devNameS() {
+    try { var n = localStorage.getItem('device-name-v1'); if (n) return n; } catch (e) {}
+    var ua = navigator.userAgent || '';
+    if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return '아이패드';
+    if (/iPhone/.test(ua)) return '아이폰';
+    if (/Android/.test(ua)) return '안드로이드';
+    if (/Macintosh/.test(ua)) return '맥';
+    return '기기';
   }
   function swRow(name, k, on_) { return '<div class="it"><div class="t"><b>' + name + '</b>' + hq(name) + '</div><button type="button" class="sw' + (on_ ? ' on' : '') + '" data-k="' + k + '" aria-label="' + name + '"></button></div>'; }
   function build() {
@@ -246,6 +256,7 @@
       h += '<div class="it"><div class="t"><b>운동 목표 횟수</b>' + hq('운동 목표 횟수') + '</div><select class="exn" id="exNsel">' + eo + '</select></div>';
     }
     h += '<div class="it"><div class="t"><b>지난 기록 지우기</b>' + hq('지난 기록 지우기') + '</div><button type="button" class="mini" id="purgeOpen"' + (pastMonths().length ? '' : ' disabled') + '>' + (pastMonths().length ? '달 선택' : '지울 달 없음') + '</button></div>' +
+      '<div class="it"><div class="t"><b>기기 이름</b>' + hq('기기 이름') + '<small class="m">' + devNameS() + '</small></div><button type="button" class="mini" id="devBtn">변경</button></div>' +
       '<div class="it"><div class="t"><b>앱 업데이트</b>' + hq('앱 업데이트') + '<small class="m" id="updMsg">현재 ' + curVer() + '</small></div><button type="button" class="mini" id="updBtn">확인</button></div>' +
       '<div class="it"><div class="t"><b>관리자</b>' + hq('관리자') + '</div><button type="button" class="mini" id="admBtn">페이지 열기</button></div>' +
       '<button type="button" class="close" id="setClose">닫기</button></div>';
@@ -258,6 +269,11 @@
     Array.prototype.forEach.call(back.querySelectorAll('.hq'), function (b) { b.addEventListener('click', function () { showHelp(b.getAttribute('data-hq')); }); });
     document.getElementById('updBtn').addEventListener('click', checkUpdate);
     document.getElementById('purgeOpen').addEventListener('click', openPurge);
+    document.getElementById('devBtn').addEventListener('click', function () {
+      var v = prompt('이 기기의 이름 (예: 내 폰, 회사 아이패드)', devNameS()); if (v === null) return;
+      v = v.trim().slice(0, 12); try { if (v) localStorage.setItem('device-name-v1', v); else localStorage.removeItem('device-name-v1'); } catch (e) {}
+      build();
+    });
     Array.prototype.forEach.call(back.querySelectorAll('.pref select'), function (sl) {
       sl.addEventListener('change', function () {
         var g = function (k) { var e = back.querySelector('select[data-p="' + k + '"]'); return e && e.value ? +e.value : null; };
