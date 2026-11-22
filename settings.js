@@ -58,7 +58,7 @@
     '#calUrl{padding:8px 0 4px;border-top:1px solid var(--line)}#calUrl small{display:block;color:var(--muted);font-size:12px;line-height:1.45;margin:2px 0 8px}#calUrl .cbs{display:flex;gap:6px;flex-wrap:wrap}#calUrl code{display:block;word-break:break-all;font-size:11px;background:var(--bg);border-radius:8px;padding:6px 8px;margin:4px 0 8px;color:var(--muted)}' +
     '#hpop{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:24px}' +
     '#hpop .hbox{max-width:340px;background:var(--surface);color:var(--fg);border-radius:16px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.3)}' +
-    '#hpop .hbox b{font-size:16px}#hpop .hbox p{margin:8px 0;font-size:14px;line-height:1.55;color:var(--fg)}#hpop .hbox small{display:block;margin-top:6px;font-size:11px;color:var(--muted)}' +
+    '#hpop .hbox b{font-size:16px}#hpop .hbox p b{font-size:inherit}#hpop .hbox p{margin:8px 0;font-size:14px;line-height:1.55;color:var(--fg)}#hpop .hbox small{display:block;margin-top:6px;font-size:11px;color:var(--muted)}' +
     '#setBox .it .t{min-width:0}#setBox .it small.m{margin-top:1px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '#setBox .it small.m.ok{color:#2e7d32}#setBox .it small.m.bad{color:#c62828}#setBox .it small.m.new{color:var(--accent);font-weight:700}' +
     '#setBox .mini{flex:none;font:inherit;font-size:14px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}' +
@@ -219,7 +219,7 @@
     ['운동 목표 횟수', '한 달에 운동하려는 횟수예요(기본 7번). 토요일 운동도 들어가요. 모자라면 빨갛게 알려줘요.'],
     ['지난 기록 지우기', '누르면 지울 달을 고르는 창이 떠요. 이번 달과 앞으로의 달은 지우지 않고, 이 폰에 기록이 남아 있는 지난 달만 목록에 떠요(없으면 ‘지울 달 없음’). 이 폰에서 지워지고, 서버에도 지우려면 지운 뒤 ☁ 서버 저장을 눌러요. 저장 전에는 "저장 안 한 변경 되돌리기"로 복구할 수 있고, 저장하면 되돌릴 수 없어요. 기록이 없는 지난 달은 빈 달로 보여요.'],
     ['기기 이름', '이 기기를 부르는 이름이에요. 서버에 저장할 때 같이 올라가서, 다른 기기에서 "아이패드에서 5분 전에 저장했어요"처럼 누가 바꿨는지 보여줘요. 정하지 않으면 아이폰·아이패드·맥 등으로 자동으로 붙어요.'],
-    ['캘린더 출근 연동', '내 출근일을 폰 캘린더에 "출근" 구독 캘린더로 보여줘요. 기본은 꺼져 있고, 켤 때 안내가 떠요. 서버에 로그인한 상태여야 하고, ☁ 서버 저장을 누를 때마다 구독 일정이 갱신돼요(폰이 가져오는 데 몇 분~몇 시간 걸릴 수 있어요). 알람 단축어 설정은 관리자에게 문의해 주세요.'],
+    ['캘린더 출근 연동', '내 출근일을 폰 캘린더에 "출근" 구독 캘린더로 보여줘요. 기본은 꺼져 있어요.<br>· 서버에 로그인한 상태에서 켜요.<br>· 켜면 구독 주소가 만들어져요. <b>구독 추가</b>를 누르면 폰 캘린더에 "출근" 캘린더가 새로 생겨요(읽기 전용).<br>· ☁ 서버 저장을 누를 때마다 출근 일정이 추가·삭제돼요. 폰이 가져오는 데 몇 분~몇 시간 걸릴 수 있어요.<br>· <b>주소 복사</b>는 다른 기기에서 구독할 때 써요. 주소를 아는 사람은 내 출근일을 볼 수 있으니 남에게 알리지 마세요. 새어 나갔다면 <b>새 주소</b>를 누르면 이전 주소는 못 써요(새 주소로 다시 구독).<br>· 알람 단축어 설정은 관리자에게 문의해 주세요.'],
     ['앱 업데이트', '새 버전이 있는지 확인해요. 갱신해도 근무 기록과 설정은 그대로 남아요.'],
     ['관리자', '사용자 관리와 월별 필수 근무시간을 입력하는 페이지예요. 관리자 비밀번호가 있어야 들어갈 수 있어요.']
   ];
@@ -277,10 +277,8 @@
     applyNow();
   }
   function calUrlHtml() {
-    if (!calTok) return '<div id="calUrl"><small>' + (cloudLogin() ? '구독 주소를 불러오는 중…' : '서버에 로그인하면 구독 주소가 나와요.') + '</small></div>';
-    return '<div id="calUrl"><small>폰에서 구독을 추가하면 "출근" 캘린더가 생겨요. ☁ 서버 저장을 누르면 일정이 갱신돼요. 이 주소를 아는 사람은 내 출근일을 볼 수 있으니 남에게 알려주지 마세요.</small>' +
-      '<code>https://' + FN + calTok + '</code>' +
-      '<div class="cbs"><button type="button" class="mini pri" id="calAdd">캘린더에 구독 추가</button><button type="button" class="mini" id="calCopy">주소 복사</button><button type="button" class="mini" id="calNew">주소 새로 만들기</button></div></div>';
+    if (!calTok) return '<div id="calUrl"><small>' + (cloudLogin() ? '구독 주소를 불러오는 중…' : '서버에 로그인하면 구독할 수 있어요.') + '</small></div>';
+    return '<div id="calUrl"><div class="cbs"><button type="button" class="mini pri" id="calAdd">구독 추가</button><button type="button" class="mini" id="calCopy">주소 복사</button><button type="button" class="mini" id="calNew">새 주소</button></div></div>';
   }
   function calLoadTok() {
     var lg = cloudLogin(); if (calAsked || calTok || !lg) return; calAsked = true;
