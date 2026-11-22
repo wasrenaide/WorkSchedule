@@ -337,7 +337,7 @@ h1{font-size:17px}
     <button class="ghost" id="themeBtn" type="button">라이트</button>
   </div>
   <section class="card" id="helpBox" hidden>
-    <small id="appVer" style="display:block;margin-bottom:6px;color:var(--muted)">버전 0.12.0</small>
+    <small id="appVer" style="display:block;margin-bottom:6px;color:var(--muted)">버전 0.12.1</small>
     <p class="note"><b>모드</b> 아래의 <b>계획 / 실행 / 계산</b> 버튼을 누르면 바로 그 모드로 바뀌어요. 달력은 항상 6줄로 보여서(5줄인 달은 아래가 비어요) 달을 넘겨도 아래 메뉴 위치가 그대로예요.<br>· 달 이동: 제목 양옆 ‹ › 버튼, 또는 달력을 <b>왼쪽으로 밀면 다음 달, 오른쪽으로 밀면 이전 달</b>로 넘어가요.<br><br>
     <b>계획</b> 앞으로의 근무 짜기<br>
     · 날짜를 누르면 근무시간이 바뀌어요(평일 7~13시간).<br>
@@ -965,7 +965,10 @@ h1{font-size:17px}
       var li=lst.indexOf(st),tg=li<0?'off':lst[(li+(dirDown?-1:1)+lst.length)%lst.length];
       if(runMode){
         if(FILLUI&&exOn()){   // 앱: 실행 모드에서는 운동 → 운동 완료로만 바뀜(빼는 건 계획 모드에서)
-          if(c.ax[xid]===true){setHint('운동을 빼려면 계획 모드에서 눌러요.');return}
+          if(c.ax[xid]===true){   // 휴일(주말·공휴일)에 실행 모드에서 추가한 운동은 실행 모드에서 다시 눌러 뺄 수 있음
+            if(we2||HOL[xid]){c.ax[xid]=false;save();render();return}
+            setHint('운동을 빼려면 계획 모드에서 눌러요.');return
+          }
           c.ax[xid]=true;
         }else c.ax[xid]=(tg==='on')?true:(tg==='dine'?'dine':false);   // 운동안함도 직접 선택한 값으로 저장(계획 기본값이 다시 덮지 않게)
       }
@@ -1003,7 +1006,7 @@ h1{font-size:17px}
       if(code==='leave'){setHint(FILLUI?'휴가 날짜예요. 바꾸려면 계획 모드에서 일정 버튼을 켜고 눌러요.':'연차 날짜예요. 바꾸려면 연차·교육 버튼을 켜고 눌러요.');return}
       openTime(id);return;
     }
-    if(id<idOf(new Date())&&dayMin(c,id)>0&&(handMode||true)){setHint('지난 날은 실행 모드에서 바꿔요.');return}
+    if(id<idOf(new Date())){setHint('지난 날은 실행 모드에서 바꿔요.');return}   // 지난 날은 근무 기록이 없어도 계획 모드에서 바꾸지 않음
     if(handMode){openWheel(id);return}
     if(code==='leave'||code==='edu'){setHint(FILLUI?'휴가·교육 날짜는 일정 버튼을 켜고 바꿔요.':'연차·교육 날짜는 연차·교육 버튼을 켜고 바꿔요.');return}
     var cyc=we?WEEKEND_CYCLE:(HOL[id]?HOLIDAY_CYCLE:WEEKDAY_CYCLE),exDay=isExNow(id);
