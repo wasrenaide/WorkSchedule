@@ -337,7 +337,7 @@ h1{font-size:17px}
     <button class="ghost" id="themeBtn" type="button">라이트</button>
   </div>
   <section class="card" id="helpBox" hidden>
-    <small id="appVer" style="display:block;margin-bottom:6px;color:var(--muted)">버전 0.10.0</small>
+    <small id="appVer" style="display:block;margin-bottom:6px;color:var(--muted)">버전 0.11.0</small>
     <p class="note"><b>모드</b> 아래의 <b>계획 / 실행 / 계산</b> 버튼을 누르면 바로 그 모드로 바뀌어요. 달력은 항상 6줄로 보여서(5줄인 달은 아래가 비어요) 달을 넘겨도 아래 메뉴 위치가 그대로예요.<br>· 달 이동: 제목 양옆 ‹ › 버튼, 또는 달력을 <b>왼쪽으로 밀면 다음 달, 오른쪽으로 밀면 이전 달</b>로 넘어가요.<br><br>
     <b>계획</b> 앞으로의 근무 짜기<br>
     · 날짜를 누르면 근무시간이 바뀌어요(평일 7~13시간).<br>
@@ -406,12 +406,10 @@ h1{font-size:17px}
   function ro(){return roPerm||location.hash==='#view'}   // 주소 끝에 #view를 붙여도 보기 전용(내 계정으로 열어도 실수로 수정되지 않게)
   var calSync=null;   // 캘린더에 반영한 현황(sync/calendar)
   var snapWork=null;   // 기록해 둔 출근 현황 {from,to,set:{날짜:true}} — 저장소 sync/workdays 문서
-  // 지금 근무표 기준 출근일 판정(캘린더 반영과 같은 규칙): 숫자·교육·실제 기록이 있는 날, 또는 휴무·연차·공휴일이 아닌 평일
+  // 지금 근무표 기준 출근일 판정(캘린더 반영과 같은 규칙): 저장된 날만 출근 — 숫자(시간)·교육·실제 기록. 입력 없는 평일은 출근 아님
   function isWorkDay(id){
-    var p=id.split('-'),mo=all[p[0]+'-'+p[1]]||{},dd=(mo.d||{})[id]||'',aa=(mo.a||{})[id]||0,wd=new Date(+p[0],+p[1]-1,+p[2]).getDay();
-    if(aa>0||dd==='edu'||/^[0-9]+(:[0-9]{2})?$/.test(dd))return true;
-    if(dd==='off'||dd==='leave')return false;
-    return wd>=1&&wd<=5&&!HOL[id];
+    var p=id.split('-'),mo=all[p[0]+'-'+p[1]]||{},dd=(mo.d||{})[id]||'',aa=(mo.a||{})[id]||0;
+    return aa>0||dd==='edu'||/^[0-9]+(:[0-9]{2})?$/.test(dd);
   }
   var lastSumH=0;   // 계획·실행 모드의 요약 칸 높이(계산 모드에서 같은 높이로 맞춤)
   var lastCalH=0;   // 달력 영역 높이: 계산 모드 화면 높이를 맞춰 모드 버튼 위치가 안 바뀌게

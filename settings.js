@@ -10,7 +10,7 @@
 
   function read() { try { var o = JSON.parse(localStorage.getItem(KEY)); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
   function write(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
-  function on(o, k) { return k === 'ex' ? o[k] === true : o[k] !== false; }   // 운동은 기본 꺼짐(켜야 true), 나머지는 기본 켜짐
+  function on(o, k) { return (k === 'ex' || k === 'cal') ? o[k] === true : o[k] !== false; }   // 운동·캘린더 연동은 기본 꺼짐(켜야 true), 나머지는 기본 켜짐
 
   var css = document.createElement('style');
   css.textContent =
@@ -51,6 +51,10 @@
     '#setBox .top .tb{display:flex;gap:6px;align-items:center}' +
     '#setBox .top .q{width:34px;height:34px;padding:0;border-radius:50%}#setBox .top .q[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}' +
     '#setBox .hq{margin-left:6px;width:20px;height:20px;padding:0;border-radius:50%;border:1px solid var(--muted);background:var(--surface);color:var(--muted);font:700 12px/1 var(--font-ui,inherit);vertical-align:middle}' +
+    '#calPop{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}' +
+    '#calPop .cbox{width:100%;max-width:360px;max-height:86vh;overflow:auto;background:var(--surface);color:var(--fg);border-radius:16px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.3)}' +
+    '#calPop h3{margin:0 0 8px;font-size:17px}#calPop p{margin:6px 0;font-size:14px;line-height:1.55}#calPop ul{margin:6px 0 6px 18px;padding:0;font-size:14px;line-height:1.55}' +
+    '#calPop .cbtn{display:flex;gap:8px;margin-top:14px}#calPop .cbtn button{flex:1;font:inherit;font-size:15px;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}#calPop .cbtn .pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}' +
     '#hpop{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:24px}' +
     '#hpop .hbox{max-width:340px;background:var(--surface);color:var(--fg);border-radius:16px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.3)}' +
     '#hpop .hbox b{font-size:16px}#hpop .hbox p{margin:8px 0;font-size:14px;line-height:1.55;color:var(--fg)}#hpop .hbox small{display:block;margin-top:6px;font-size:11px;color:var(--muted)}' +
@@ -214,6 +218,7 @@
     ['운동 목표 횟수', '한 달에 운동하려는 횟수예요(기본 7번). 토요일 운동도 들어가요. 모자라면 빨갛게 알려줘요.'],
     ['지난 기록 지우기', '누르면 지울 달을 고르는 창이 떠요. 이번 달과 앞으로의 달은 지우지 않고, 이 폰에 기록이 남아 있는 지난 달만 목록에 떠요(없으면 ‘지울 달 없음’). 이 폰에서 지워지고, 서버에도 지우려면 지운 뒤 ☁ 서버 저장을 눌러요. 저장 전에는 "저장 안 한 변경 되돌리기"로 복구할 수 있고, 저장하면 되돌릴 수 없어요. 기록이 없는 지난 달은 빈 달로 보여요.'],
     ['기기 이름', '이 기기를 부르는 이름이에요. 서버에 저장할 때 같이 올라가서, 다른 기기에서 "아이패드에서 5분 전에 저장했어요"처럼 누가 바꿨는지 보여줘요. 정하지 않으면 아이폰·아이패드·맥 등으로 자동으로 붙어요.'],
+    ['캘린더 출근 연동', '근무 기록(서버)을 기준으로 캘린더의 "출근" 일정이 추가·삭제되게 하는 기능이에요. 기본은 꺼져 있고, 켤 때 안내가 떠요. 캘린더에 "출근" 이름의 새 캘린더가 필요하고, 알람 단축어 설정은 관리자에게 문의해 주세요.'],
     ['앱 업데이트', '새 버전이 있는지 확인해요. 갱신해도 근무 기록과 설정은 그대로 남아요.'],
     ['관리자', '사용자 관리와 월별 필수 근무시간을 입력하는 페이지예요. 관리자 비밀번호가 있어야 들어갈 수 있어요.']
   ];
@@ -235,6 +240,21 @@
     if (/Macintosh/.test(ua)) return '맥';
     return '기기';
   }
+  // 캘린더 출근 연동: 켜기 전에 기능·준비물을 알려주고 확인을 받음(기본 꺼짐)
+  function confirmCal() {
+    var old = document.getElementById('calPop'); if (old) old.remove();
+    var e = document.createElement('div'); e.id = 'calPop';
+    e.innerHTML = '<div class="cbox"><h3>캘린더 출근 연동</h3>' +
+      '<p>켜면 내 근무 기록(서버)을 기준으로 <b>캘린더에 "출근" 일정이 추가·삭제</b>돼요. 근무 시간이 있는 날은 추가되고, 휴가·쉼으로 바꾸면 지워져요.</p>' +
+      '<p><b>미리 필요한 것</b></p><ul>' +
+      '<li>캘린더 앱에 이름이 <b>"출근"</b>인 <b>새 캘린더</b>를 만들어 두세요. 다른 캘린더와 섞이지 않도록 이 캘린더에만 일정이 들어가요.</li>' +
+      '<li>출근 여부로 알람을 켜고 끄려면 <b>단축어(Shortcuts)</b> 설정이 필요해요. 이 부분은 <b>관리자에게 문의</b>해 주세요.</li></ul>' +
+      '<p style="color:var(--muted);font-size:12px">언제든 설정에서 끌 수 있어요.</p>' +
+      '<div class="cbtn"><button type="button" id="calNo">취소</button><button type="button" id="calYes" class="pri">켜기</button></div></div>';
+    document.body.appendChild(e);
+    document.getElementById('calNo').addEventListener('click', function () { e.remove(); });
+    document.getElementById('calYes').addEventListener('click', function () { var cur = read(); cur.cal = true; write(cur); e.remove(); applyNow(); });
+  }
   function swRow(name, k, on_) { return '<div class="it"><div class="t"><b>' + name + '</b>' + hq(name) + '</div><button type="button" class="sw' + (on_ ? ' on' : '') + '" data-k="' + k + '" aria-label="' + name + '"></button></div>'; }
   function build() {
     var bx0 = document.getElementById('setBox'), prevTop = bx0 ? bx0.scrollTop : 0;
@@ -255,6 +275,7 @@
       var exNv = Math.min(12, Math.max(1, parseInt(o.exN, 10) || 7)), eo = ''; for (var q = 1; q <= 12; q++) eo += '<option value="' + q + '"' + (q === exNv ? ' selected' : '') + '>' + q + '번</option>';
       h += '<div class="it"><div class="t"><b>운동 목표 횟수</b>' + hq('운동 목표 횟수') + '</div><select class="exn" id="exNsel">' + eo + '</select></div>';
     }
+    h += swRow('캘린더 출근 연동', 'cal', on(o, 'cal'));
     h += '<div class="it"><div class="t"><b>지난 기록 지우기</b>' + hq('지난 기록 지우기') + '</div><button type="button" class="mini" id="purgeOpen"' + (pastMonths().length ? '' : ' disabled') + '>' + (pastMonths().length ? '달 선택' : '지울 달 없음') + '</button></div>' +
       '<div class="it"><div class="t"><b>기기 이름</b>' + hq('기기 이름') + '<small class="m">' + devNameS() + '</small></div><button type="button" class="mini" id="devBtn">변경</button></div>' +
       '<div class="it"><div class="t"><b>앱 업데이트</b>' + hq('앱 업데이트') + '<small class="m" id="updMsg">현재 ' + curVer() + '</small></div><button type="button" class="mini" id="updBtn">확인</button></div>' +
@@ -286,6 +307,7 @@
     Array.prototype.forEach.call(back.querySelectorAll('.sw[data-k]'), function (b) {
       b.addEventListener('click', function () {
         var cur = read(), k = b.getAttribute('data-k');
+        if (k === 'cal') { if (on(cur, k)) { delete cur.cal; write(cur); applyNow(); } else confirmCal(); return; }   // 켤 때는 안내창을 먼저 보여줌
         if (on(cur, k)) cur[k] = false; else if (k === 'ex') cur[k] = true; else delete cur[k];
         write(cur);
         applyNow();
