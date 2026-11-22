@@ -216,7 +216,7 @@
     ['약속', '평일 칸에서 눌러 표시해요. 그날은 8시간으로 고정돼요. 끄면 약속 단계가 빠져요.'],
     ['선호 근무시간', '"최대로 채우기"로 시작한 달에서, 월 최대 시간에 딱 맞는 조합 중 1순위를 가장 많이 써요. 시간이 많은 날은 월초로 모아요. 맞는 조합이 없으면 기존 방식으로 맞춰요. 필수로 시작한 달은 쓰이지 않고, 이미 정해진 날은 안 바뀌어요. 스위치를 꺼도 정한 값은 그대로 적용돼요.'],
     ['운동', '끄면 운동 칸과 "운동 n/7" 표시가 사라지고, 운동 횟수 조건 없이 근무시간만 배분해요.'],
-    ['운동 목표 횟수', '한 달에 운동하려는 횟수예요(기본 7번). 토요일 운동도 들어가요. 모자라면 빨갛게 알려줘요.'],
+    ['운동 목표 횟수', '지금 보고 있는 달의 운동 목표 횟수예요(달마다 따로, 기본 7번). 연속 2개월 합쳐서 13번 이상이어야 해서 "2개월 운동" 칸에 직전 달과의 합계를 보여줘요. 모자라면 빨갛게 알려줘요.'],
     ['지난 기록 지우기', '누르면 지울 달을 고르는 창이 떠요. 이번 달과 앞으로의 달은 지우지 않고, 이 폰에 기록이 남아 있는 지난 달만 목록에 떠요(없으면 ‘지울 달 없음’). 이 폰에서 지워지고, 서버에도 지우려면 지운 뒤 ☁ 서버 저장을 눌러요. 저장 전에는 "저장 안 한 변경 되돌리기"로 복구할 수 있고, 저장하면 되돌릴 수 없어요. 기록이 없는 지난 달은 빈 달로 보여요.'],
     ['기기 이름', '이 기기를 부르는 이름이에요. 서버에 저장할 때 같이 올라가서, 다른 기기에서 "아이패드에서 5분 전에 저장했어요"처럼 누가 바꿨는지 보여줘요. 정하지 않으면 아이폰·아이패드·맥 등으로 자동으로 붙어요.'],
     ['캘린더 출근 연동', '내 출근일을 폰 캘린더에 "출근" 구독 캘린더로 보여줘요. 기본은 꺼져 있어요.<br>· 서버에 로그인한 상태에서 켜요.<br>· 켜면 구독 주소가 만들어져요. <b>구독 추가</b>를 누르면 폰 캘린더에 "출근" 캘린더가 새로 생겨요(읽기 전용).<br>· ☁ 서버 저장을 누를 때마다 출근 일정이 추가·삭제돼요. 폰이 가져오는 데 몇 분~몇 시간 걸릴 수 있어요.<br>· <b>주소 복사</b>는 다른 기기에서 구독할 때 써요. 주소를 아는 사람은 내 출근일을 볼 수 있으니 남에게 알리지 마세요. 새어 나갔다면 <b>새 주소</b>를 누르면 이전 주소는 못 써요(새 주소로 다시 구독).<br>· 알람 단축어 설정은 관리자에게 문의해 주세요.'],
@@ -301,8 +301,8 @@
     // 운동, 운동 목표 횟수(운동을 켠 경우에만)
     h += swRow('운동', 'ex', exOnS);
     if (exOnS) {
-      var exNv = Math.min(12, Math.max(1, parseInt(o.exN, 10) || 7)), eo = ''; for (var q = 1; q <= 12; q++) eo += '<option value="' + q + '"' + (q === exNv ? ' selected' : '') + '>' + q + '번</option>';
-      h += '<div class="it"><div class="t"><b>운동 목표 횟수</b>' + hq('운동 목표 횟수') + '</div><select class="exn" id="exNsel">' + eo + '</select></div>';
+      var vk = (window.__viewKey && window.__viewKey()) || '', mo = (o.exM || {})[vk], exNv = Math.min(12, Math.max(1, parseInt(mo, 10) || parseInt(o.exN, 10) || 7)), eo = ''; for (var q = 1; q <= 12; q++) eo += '<option value="' + q + '"' + (q === exNv ? ' selected' : '') + '>' + q + '번</option>';
+      h += '<div class="it"><div class="t"><b>운동 목표 횟수</b>' + hq('운동 목표 횟수') + '<small class="m">' + (vk ? (+vk.slice(5)) + '월 · 달마다 따로' : '') + '</small></div><select class="exn" id="exNsel">' + eo + '</select></div>';
     }
     h += swRow('캘린더 출근 연동', 'cal', on(o, 'cal'));
     if (on(o, 'cal')) { h += calUrlHtml(); calLoadTok(); }
@@ -314,7 +314,7 @@
     back.innerHTML = h;
     var bx1 = document.getElementById('setBox'); if (bx1) bx1.scrollTop = prevTop;
     var exs = document.getElementById('exNsel');
-    if (exs) exs.addEventListener('change', function () { var cur = read(), v = +exs.value; if (v === 7) delete cur.exN; else cur.exN = v; write(cur); applyNow(); });
+    if (exs) exs.addEventListener('change', function () { var cur = read(), v = +exs.value, k = (window.__viewKey && window.__viewKey()) || ''; if (k) { cur.exM = cur.exM || {}; cur.exM[k] = v; } else cur.exN = v; write(cur); applyNow(); });
     document.getElementById('setClose').addEventListener('click', close);
     document.getElementById('setClose2').addEventListener('click', close);   // 맨 위 닫기(스크롤해도 위에 붙어 있음)
     Array.prototype.forEach.call(back.querySelectorAll('.hq'), function (b) { b.addEventListener('click', function () { showHelp(b.getAttribute('data-hq')); }); });
