@@ -337,7 +337,7 @@ h1{font-size:17px}
     <button class="ghost" id="themeBtn" type="button">라이트</button>
   </div>
   <section class="card" id="helpBox" hidden>
-    <small id="appVer" style="display:block;margin-bottom:6px;color:var(--muted)">버전 0.13.0</small>
+    <small id="appVer" style="display:block;margin-bottom:6px;color:var(--muted)">버전 0.13.1</small>
     <p class="note"><b>모드</b> 아래의 <b>계획 / 실행 / 계산</b> 버튼을 누르면 바로 그 모드로 바뀌어요. 달력은 항상 6줄로 보여서(5줄인 달은 아래가 비어요) 달을 넘겨도 아래 메뉴 위치가 그대로예요.<br>· 달 이동: 제목 양옆 ‹ › 버튼, 또는 달력을 <b>왼쪽으로 밀면 다음 달, 오른쪽으로 밀면 이전 달</b>로 넘어가요.<br><br>
     <b>계획</b> 앞으로의 근무 짜기<br>
     · 날짜를 누르면 근무시간이 바뀌어요(평일 7~13시간).<br>
@@ -478,10 +478,11 @@ h1{font-size:17px}
     Object.keys(Object.assign({},ax,x)).forEach(function(id){var v=ax[id]!==undefined?ax[id]:x[id];if(v===true)n++});
     return n;
   }
-  function exPairCell(n){   // 직전 달 + 이번 달 운동 합계가 13회 이상인지 보여주는 칸(앱에서 운동을 켠 경우)
+  function exPairCell(n){   // 직전 달 + 이번 달: 운동 횟수 합계 / 두 달 목표 합계(둘 다 13 이상이어야 ✓). 직전 달 설정·기록이 없으면(첫 달) 안 보임
     if(!FILLUI||!exOn())return '';
-    var s=exCountOf(prevKey())+n,ok=s>=EX_PAIR;
-    return '<div class="'+(ok?'done':'bad')+'"><dt>2개월 운동</dt><dd>'+s+'/'+EX_PAIR+(ok?' ✓':'')+'</dd></div>';
+    var pk=prevKey();if(!((APPSET.exM||{})[pk]||exCountOf(pk)))return '';
+    var s=exCountOf(pk)+n,g=exNeedOf(pk)+exNeed(),ok=s>=Math.max(g,EX_PAIR);
+    return '<div class="'+(ok?'done':'bad')+'"><dt>2개월 운동</dt><dd>'+s+'/'+g+(ok?' ✓':'')+'</dd></div>';
   }
   function prevKey(){var d=new Date(vy,vm-1,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)}   // 운동 목표 횟수(앱 설정, 기본 7)
   function exOn(){return window.__fillUI===true?APPSET.ex===true:APPSET.ex!==false}   // 앱: 운동은 기본 꺼짐(설정에서 켬). 웹: 예전처럼 기본 켜짐
@@ -847,7 +848,7 @@ h1{font-size:17px}
         '<div'+(minB?(diff<0?' class="over"':diff>0?' class="under"':''):(diff>0?' class="over"':(FILLUI&&diff<0?' class="under"':'')))+'><dt>'+(minB?'필수 대비':(FILLUI?'최대 대비':'차이'))+'</dt><dd>'+sg+fmtHM(Math.abs(diff))+'</dd></div>'+
         (minB?'<div><dt>추가근무</dt><dd>'+fmtHM(extR)+'</dd></div>':'')+
         (exOn()?'<div class="'+(exN<exNeed()?'bad':'done')+'"><dt>운동</dt><dd>'+exN+'/'+exNeed()+(exN>=exNeed()?' ✓':'')+'</dd></div>':'')+exPairCell(exN);
-      $('stats').style.gridTemplateColumns='repeat('+(2+(minB?1:0)+(exOn()?(FILLUI?2:1):0))+',minmax(0,1fr))';   // 칸 수에 맞춰 한 줄로(줄이 늘어 화면 크기가 바뀌지 않게)
+      $('stats').style.gridTemplateColumns='repeat('+(2+(minB?1:0)+(exOn()?1+(FILLUI&&((APPSET.exM||{})[prevKey()]||exCountOf(prevKey()))?1:0):0))+',minmax(0,1fr))';   // 칸 수에 맞춰 한 줄로(줄이 늘어 화면 크기가 바뀌지 않게)
       // 계획 모드와 같은 안내: 넘치면 빨강, 모자라면 초록(더 근무 가능)
       if(diff>0)msg='최대보다 '+fmtHM(diff)+' 많아요.';
       else if(diff<0){msg=fmtHM(-diff)+' 더 근무할 수 있어요.';okMsg=true}
