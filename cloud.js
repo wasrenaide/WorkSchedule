@@ -16,6 +16,7 @@
   };
 
   var st = readSt();
+  window.__cloud = { rpc: function (fn, args) { return rpc(fn, args); }, login: function () { return st.name ? { name: st.name, pin: st.pin } : null; } };   // 설정 창(구독 캘린더)이 서버 호출에 씀
   function readSt() { try { return JSON.parse(localStorage.getItem(SK)) || {}; } catch (e) { return {}; } }
   function writeSt() { try { localStorage.setItem(SK, JSON.stringify(st)); } catch (e) {} if (typeof paintName === 'function' && syncEl !== undefined) paintName(); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -137,6 +138,11 @@
       var v = null; try { v = localStorage.getItem(DATA_KEYS[k]); } catch (e) {}
       if (v != null) o[k] = v;
     });
+    // 구독 캘린더를 켠 사람만: 앱이 지금 달력에 보이는 출근일을 같이 올림(서버가 이걸로 구독 일정 파일을 만듦)
+    try {
+      var cfg = JSON.parse(o.settings || '{}');
+      if (cfg && cfg.cal === true && typeof window.__calDays === 'function') o.calDays = window.__calDays();
+    } catch (e) {}
     return o;
   }
   function apply(o) {
@@ -326,7 +332,7 @@
       bind('cReg', function () { login(true); });
     } else {
       box.innerHTML = '<h2>☁ ' + esc(st.name) + '</h2>' +
-        '<p>서버 버전 ' + (st.base || 0) + (st.at ? ' · 마지막 ' + esc(st.at) : '') + '</p>' + m +
+        '<p>' + (st.at ? '서버 저장 ' + esc(st.at) : '서버에 저장 전') + '</p>' + m +
         '<div class="row"><button id="cSave" class="pri" type="button">서버에 저장</button><button id="cLoad" type="button">서버에서 불러오기</button></div>' +
         (canUndo() ? '<div class="row"><button id="cUndo" type="button">저장 안 된 변경 되돌리기</button></div>' : '') +
         '<div class="row"><button id="cPin" type="button">PIN 바꾸기</button><button id="cOut" type="button">로그아웃</button></div>' +
@@ -342,6 +348,7 @@
   }
   function bind(id, fn) { var e = document.getElementById(id); if (e) e.addEventListener('click', fn); }
   function busy(on) { var b = document.querySelectorAll('#cloudBox button'); for (var i = 0; i < b.length; i++) b[i].disabled = on; }
+  function fmtAt(iso) { if (!iso) return ''; var d = new Date(iso); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }   // 서버 저장 시각(버전 번호 대신 표시)
   function now() { var d = new Date(); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
 
   /* ---------- 월별 최소 근무시간(관리자 입력): 로그인 없이 읽고 폰에 보관, 안 되면 보관본/기본값 사용 ---------- */
@@ -386,7 +393,7 @@
     if (!who.length) { var t = d.meta && d.meta.at ? d.meta.at : (news.at ? new Date(news.at).getTime() : 0); who.push('<li><b>' + esc(d.meta && d.meta.dev ? d.meta.dev : '기기 모름') + '</b>' + (t ? ' · ' + esc(stamp(t)) + ' 저장' : '') + '</li>'); }
     var items = lines.slice(0, 40).map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + (lines.length > 40 ? '<li>…외 ' + (lines.length - 40) + '건</li>' : '');
     var box = back.firstChild;
-    box.innerHTML = '<h2>서버에 새 내용이 있어요</h2><p>다른 기기에서 저장한 내용이에요(서버 버전 ' + news.ver + ').</p>' +
+    box.innerHTML = '<h2>서버에 새 내용이 있어요</h2><p>다른 기기에서 저장한 내용이에요' + (fmtAt(news.at) ? '(' + fmtAt(news.at) + ' 저장)' : '') + '.</p>' +
       '<ul style="margin:4px 0;padding-left:18px;font-size:13px;line-height:1.6">' + who.join('') + '</ul>' +
       '<p style="margin-bottom:2px"><b>바뀐 내용</b></p>' +
       (items ? '<ul style="margin:2px 0;padding-left:18px;font-size:13px;line-height:1.6;max-height:34vh;overflow:auto">' + items + '</ul>' : '<p>달력 값은 같고 그 밖의 설정이 달라요.</p>') +
@@ -420,7 +427,7 @@
         if (!l.ok) { show(errText(l), true); return; }
         clearSnap(); st = { name: name, pin: pin, base: 0 };   // 처음엔 0: 서버에 데이터가 있으면 첫 저장 때 충돌 안내가 뜸
         writeSt(); label();
-        show(isReg ? '가입했어요! 이제 저장할 수 있어요.' : (l.version > 0 ? '로그인했어요. 서버에 저장된 데이터가 있어요(버전 ' + l.version + '). 불러오거나 덮어쓸 수 있어요.' : '로그인했어요.'));
+        show(isReg ? '가입했어요! 이제 저장할 수 있어요.' : (l.version > 0 ? '로그인했어요. 서버에 저장된 데이터가 있어요' + (fmtAt(l.updated_at) ? '(' + fmtAt(l.updated_at) + ' 저장)' : '') + '. 불러오거나 덮어쓸 수 있어요.' : '로그인했어요.'));
       });
     });
   }
@@ -432,7 +439,7 @@
     var payload = makePayload(null);
     rpc('app_save', { p_name: st.name, p_pin: st.pin, p_data: payload, p_base: st.base || 0, p_force: !!force }).then(function (r) {
       var bb = document.getElementById('cloudBarBtn'); if (bb) { bb.disabled = false; bb.textContent = '저장'; }
-      if (r.ok) { writeSnap(payload); st.base = r.version; st.at = now(); st.atMs = Date.now(); writeSt(); news = null; savedReset(); if (ui !== 'bar') show('서버에 저장했어요. (버전 ' + r.version + ')'); return; }
+      if (r.ok) { writeSnap(payload); st.base = r.version; st.at = now(); st.atMs = Date.now(); writeSt(); news = null; savedReset(); if (ui !== 'bar') show('서버에 저장했어요. (' + now() + ')'); return; }
       if (r.error === 'conflict') { if (!back) show(''); busy(true); mergeFlow(r.version); return; }
       show(errText(r), true);
     });
@@ -445,7 +452,7 @@
       if (!res.conf.length) { applyMerged(res.data, r, false); return; }
       var box = back.firstChild, list = res.conf.slice(0, 12).map(function (cf) { return '<li>' + esc(confLabel(cf)) + '</li>'; }).join('');
       box.innerHTML = '<h2>같은 칸을 서로 다르게 바꿨어요</h2>' +
-        '<p>다른 기기에서 먼저 저장한 내용(서버 버전 ' + r.version + ')과 합쳤어요. 아래 ' + res.conf.length + '곳은 이 폰과 서버 값이 달라서 골라야 해요. 나머지 바뀐 날짜는 둘 다 그대로 합쳤어요.</p>' +
+        '<p>다른 기기에서 먼저 저장한 내용' + (fmtAt(r.updated_at) ? '(' + fmtAt(r.updated_at) + ' 저장)' : '') + '과 합쳤어요. 아래 ' + res.conf.length + '곳은 이 폰과 서버 값이 달라서 골라야 해요. 나머지 바뀐 날짜는 둘 다 그대로 합쳤어요.</p>' +
         '<ul style="margin:6px 0;padding-left:18px;font-size:13px;line-height:1.6">' + list + (res.conf.length > 12 ? '<li>…외 ' + (res.conf.length - 12) + '곳</li>' : '') + '</ul>' +
         '<div class="row"><button id="mMine" class="pri" type="button">충돌은 내 폰 값으로</button></div>' +
         '<div class="row"><button id="mTheirs" type="button">충돌은 서버 값으로</button><button id="mCancel" type="button">취소</button></div>';
@@ -463,7 +470,7 @@
   function conflict(ver) {
     var box = back.firstChild;
     box.innerHTML = '<h2>충돌: 서버가 더 새로워요</h2>' +
-      '<p>다른 기기에서 먼저 저장한 데이터(서버 버전 ' + ver + ')가 있어요. 이 상태로 저장하면 그 데이터가 사라져요.</p>' +
+      '<p>다른 기기에서 먼저 저장한 데이터가 서버에 있어요. 이 상태로 저장하면 그 데이터가 사라져요.</p>' +
       '<div class="row"><button id="k1" class="pri" type="button">서버 것 불러오기</button></div>' +
       '<div class="row"><button id="k2" type="button">내 것으로 덮어쓰기</button><button id="k3" type="button">취소</button></div>';
     bind('k1', doLoad);
@@ -475,7 +482,7 @@
     rpc('app_load', { p_name: st.name, p_pin: st.pin }).then(function (r) {
       if (!r.ok) { show(errText(r), true); return; }
       if (!r.data) { show('서버에 저장된 데이터가 아직 없어요.', true); return; }
-      if (!confirm('이 폰의 데이터가 서버 데이터(버전 ' + r.version + ')로 바뀌어요. 계속할까요?')) { show(''); return; }
+      if (!confirm('이 폰의 데이터가 서버 데이터' + (fmtAt(r.updated_at) ? '(' + fmtAt(r.updated_at) + ' 저장)' : '') + '로 바뀌어요. 계속할까요?')) { show(''); return; }
       apply(r.data); writeSnap(r.data); st.base = r.version; st.at = now(); st.atMs = Date.now(); st.edited = 0; writeSt(); news = null;
       keepView(); location.reload();
     });

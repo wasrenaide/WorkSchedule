@@ -55,6 +55,7 @@
     '#calPop .cbox{width:100%;max-width:360px;max-height:86vh;overflow:auto;background:var(--surface);color:var(--fg);border-radius:16px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.3)}' +
     '#calPop h3{margin:0 0 8px;font-size:17px}#calPop p{margin:6px 0;font-size:14px;line-height:1.55}#calPop ul{margin:6px 0 6px 18px;padding:0;font-size:14px;line-height:1.55}' +
     '#calPop .cbtn{display:flex;gap:8px;margin-top:14px}#calPop .cbtn button{flex:1;font:inherit;font-size:15px;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}#calPop .cbtn .pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}' +
+    '#calUrl{padding:8px 0 4px;border-top:1px solid var(--line)}#calUrl small{display:block;color:var(--muted);font-size:12px;line-height:1.45;margin:2px 0 8px}#calUrl .cbs{display:flex;gap:6px;flex-wrap:wrap}#calUrl code{display:block;word-break:break-all;font-size:11px;background:var(--bg);border-radius:8px;padding:6px 8px;margin:4px 0 8px;color:var(--muted)}' +
     '#hpop{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:24px}' +
     '#hpop .hbox{max-width:340px;background:var(--surface);color:var(--fg);border-radius:16px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.3)}' +
     '#hpop .hbox b{font-size:16px}#hpop .hbox p{margin:8px 0;font-size:14px;line-height:1.55;color:var(--fg)}#hpop .hbox small{display:block;margin-top:6px;font-size:11px;color:var(--muted)}' +
@@ -218,7 +219,7 @@
     ['운동 목표 횟수', '한 달에 운동하려는 횟수예요(기본 7번). 토요일 운동도 들어가요. 모자라면 빨갛게 알려줘요.'],
     ['지난 기록 지우기', '누르면 지울 달을 고르는 창이 떠요. 이번 달과 앞으로의 달은 지우지 않고, 이 폰에 기록이 남아 있는 지난 달만 목록에 떠요(없으면 ‘지울 달 없음’). 이 폰에서 지워지고, 서버에도 지우려면 지운 뒤 ☁ 서버 저장을 눌러요. 저장 전에는 "저장 안 한 변경 되돌리기"로 복구할 수 있고, 저장하면 되돌릴 수 없어요. 기록이 없는 지난 달은 빈 달로 보여요.'],
     ['기기 이름', '이 기기를 부르는 이름이에요. 서버에 저장할 때 같이 올라가서, 다른 기기에서 "아이패드에서 5분 전에 저장했어요"처럼 누가 바꿨는지 보여줘요. 정하지 않으면 아이폰·아이패드·맥 등으로 자동으로 붙어요.'],
-    ['캘린더 출근 연동', '근무 기록(서버)을 기준으로 캘린더의 "출근" 일정이 추가·삭제되게 하는 기능이에요. 기본은 꺼져 있고, 켤 때 안내가 떠요. 캘린더에 "출근" 이름의 새 캘린더가 필요하고, 알람 단축어 설정은 관리자에게 문의해 주세요.'],
+    ['캘린더 출근 연동', '내 출근일을 폰 캘린더에 "출근" 구독 캘린더로 보여줘요. 기본은 꺼져 있고, 켤 때 안내가 떠요. 서버에 로그인한 상태여야 하고, ☁ 서버 저장을 누를 때마다 구독 일정이 갱신돼요(폰이 가져오는 데 몇 분~몇 시간 걸릴 수 있어요). 알람 단축어 설정은 관리자에게 문의해 주세요.'],
     ['앱 업데이트', '새 버전이 있는지 확인해요. 갱신해도 근무 기록과 설정은 그대로 남아요.'],
     ['관리자', '사용자 관리와 월별 필수 근무시간을 입력하는 페이지예요. 관리자 비밀번호가 있어야 들어갈 수 있어요.']
   ];
@@ -240,20 +241,50 @@
     if (/Macintosh/.test(ua)) return '맥';
     return '기기';
   }
-  // 캘린더 출근 연동: 켜기 전에 기능·준비물을 알려주고 확인을 받음(기본 꺼짐)
+  // 캘린더 출근 연동(구독 캘린더): 켜기 전에 기능·준비물을 알려주고 확인을 받음(기본 꺼짐)
+  var FN = 'iqzswnpfxdjsnxlvisxf.supabase.co/functions/v1/cal?t=';
+  var calTok = null, calAsked = false;
+  function cloudLogin() { try { return window.__cloud && window.__cloud.login(); } catch (e) { return null; } }
+  function calRpc(fn, args) { return window.__cloud ? window.__cloud.rpc(fn, args) : Promise.resolve({ ok: false, error: 'network' }); }
   function confirmCal() {
     var old = document.getElementById('calPop'); if (old) old.remove();
     var e = document.createElement('div'); e.id = 'calPop';
     e.innerHTML = '<div class="cbox"><h3>캘린더 출근 연동</h3>' +
-      '<p>켜면 내 근무 기록(서버)을 기준으로 <b>캘린더에 "출근" 일정이 추가·삭제</b>돼요. 근무 시간이 있는 날은 추가되고, 휴가·쉼으로 바꾸면 지워져요.</p>' +
-      '<p><b>미리 필요한 것</b></p><ul>' +
-      '<li>캘린더 앱에 이름이 <b>"출근"</b>인 <b>새 캘린더</b>를 만들어 두세요. 다른 캘린더와 섞이지 않도록 이 캘린더에만 일정이 들어가요.</li>' +
+      '<p>켜면 내 출근일을 폰 캘린더에 <b>"출근" 구독 캘린더</b>로 보여줘요. ☁ 서버 저장을 누를 때마다 <b>출근 일정이 추가·삭제</b>돼요. 근무 시간이 있는 날은 추가되고, 휴가·쉼으로 바꾸면 지워져요.</p>' +
+      '<p><b>미리 알아 둘 것</b></p><ul>' +
+      '<li>서버에 <b>로그인</b>한 상태여야 해요(☁ 서버 저장/불러오기).</li>' +
+      '<li>구독하면 캘린더 앱에 이름이 <b>"출근"</b>인 <b>새 캘린더</b>가 생겨요. 기존 캘린더와 따로 보이고, 읽기 전용이에요.</li>' +
+      '<li>폰이 구독 일정을 가져오는 데 몇 분~몇 시간 걸릴 수 있어요.</li>' +
       '<li>출근 여부로 알람을 켜고 끄려면 <b>단축어(Shortcuts)</b> 설정이 필요해요. 이 부분은 <b>관리자에게 문의</b>해 주세요.</li></ul>' +
+      '<p id="calErr" style="color:#c62828;font-size:13px"></p>' +
       '<p style="color:var(--muted);font-size:12px">언제든 설정에서 끌 수 있어요.</p>' +
       '<div class="cbtn"><button type="button" id="calNo">취소</button><button type="button" id="calYes" class="pri">켜기</button></div></div>';
     document.body.appendChild(e);
     document.getElementById('calNo').addEventListener('click', function () { e.remove(); });
-    document.getElementById('calYes').addEventListener('click', function () { var cur = read(); cur.cal = true; write(cur); e.remove(); applyNow(); });
+    document.getElementById('calYes').addEventListener('click', function () {
+      var err = document.getElementById('calErr'), lg = cloudLogin();
+      if (!lg) { err.textContent = '먼저 ☁ 서버 저장/불러오기에서 로그인해 주세요.'; return; }
+      var yb = document.getElementById('calYes'); yb.disabled = true; err.textContent = '';
+      calRpc('app_cal_enable', { p_name: lg.name, p_pin: lg.pin, p_rotate: false }).then(function (r) {
+        if (!r || !r.ok) { yb.disabled = false; err.textContent = '켜지 못했어요. ' + (r && r.error === 'bad_login' ? '이름·PIN을 확인해 주세요.' : '서버에 구독 기능이 아직 준비되지 않았을 수 있어요. 관리자에게 문의해 주세요.'); return; }
+        calTok = r.token; var cur = read(); cur.cal = true; write(cur); e.remove(); applyNow();
+      });
+    });
+  }
+  function calOff() {
+    var lg = cloudLogin(), cur = read(); delete cur.cal; write(cur); calTok = null; calAsked = false;
+    if (lg) calRpc('app_cal_disable', { p_name: lg.name, p_pin: lg.pin });   // 구독 주소를 못 쓰게 토큰을 지움(서버 준비 전이면 조용히 무시)
+    applyNow();
+  }
+  function calUrlHtml() {
+    if (!calTok) return '<div id="calUrl"><small>' + (cloudLogin() ? '구독 주소를 불러오는 중…' : '서버에 로그인하면 구독 주소가 나와요.') + '</small></div>';
+    return '<div id="calUrl"><small>폰에서 구독을 추가하면 "출근" 캘린더가 생겨요. ☁ 서버 저장을 누르면 일정이 갱신돼요. 이 주소를 아는 사람은 내 출근일을 볼 수 있으니 남에게 알려주지 마세요.</small>' +
+      '<code>https://' + FN + calTok + '</code>' +
+      '<div class="cbs"><button type="button" class="mini pri" id="calAdd">캘린더에 구독 추가</button><button type="button" class="mini" id="calCopy">주소 복사</button><button type="button" class="mini" id="calNew">주소 새로 만들기</button></div></div>';
+  }
+  function calLoadTok() {
+    var lg = cloudLogin(); if (calAsked || calTok || !lg) return; calAsked = true;
+    calRpc('app_cal_enable', { p_name: lg.name, p_pin: lg.pin, p_rotate: false }).then(function (r) { if (r && r.ok) { calTok = r.token; if (back) build(); } });
   }
   function swRow(name, k, on_) { return '<div class="it"><div class="t"><b>' + name + '</b>' + hq(name) + '</div><button type="button" class="sw' + (on_ ? ' on' : '') + '" data-k="' + k + '" aria-label="' + name + '"></button></div>'; }
   function build() {
@@ -276,6 +307,7 @@
       h += '<div class="it"><div class="t"><b>운동 목표 횟수</b>' + hq('운동 목표 횟수') + '</div><select class="exn" id="exNsel">' + eo + '</select></div>';
     }
     h += swRow('캘린더 출근 연동', 'cal', on(o, 'cal'));
+    if (on(o, 'cal')) { h += calUrlHtml(); calLoadTok(); }
     h += '<div class="it"><div class="t"><b>지난 기록 지우기</b>' + hq('지난 기록 지우기') + '</div><button type="button" class="mini" id="purgeOpen"' + (pastMonths().length ? '' : ' disabled') + '>' + (pastMonths().length ? '달 선택' : '지울 달 없음') + '</button></div>' +
       '<div class="it"><div class="t"><b>기기 이름</b>' + hq('기기 이름') + '<small class="m">' + devNameS() + '</small></div><button type="button" class="mini" id="devBtn">변경</button></div>' +
       '<div class="it"><div class="t"><b>앱 업데이트</b>' + hq('앱 업데이트') + '<small class="m" id="updMsg">현재 ' + curVer() + '</small></div><button type="button" class="mini" id="updBtn">확인</button></div>' +
@@ -303,11 +335,21 @@
       });
     });
     document.getElementById('prefSw').addEventListener('click', function () { var cur = read(); if (cur.prefOpen) delete cur.prefOpen; else cur.prefOpen = true; write(cur); build(); });
+    var cA = document.getElementById('calAdd'), cC = document.getElementById('calCopy'), cN = document.getElementById('calNew');
+    if (cA) cA.addEventListener('click', function () { location.href = 'webcal://' + FN + calTok; });
+    if (cC) cC.addEventListener('click', function () {
+      var u = 'https://' + FN + calTok;
+      (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { cC.textContent = '복사했어요 ✓'; }, function () { prompt('주소를 길게 눌러 복사하세요', u); });
+    });
+    if (cN) cN.addEventListener('click', function () {
+      var lg = cloudLogin(); if (!lg || !confirm('주소를 새로 만들면 지금 구독 중인 캘린더는 더 이상 갱신되지 않아요. 새 주소로 다시 구독해야 해요. 계속할까요?')) return;
+      calRpc('app_cal_enable', { p_name: lg.name, p_pin: lg.pin, p_rotate: true }).then(function (r) { if (r && r.ok) { calTok = r.token; build(); } else alert('새로 만들지 못했어요.'); });
+    });
     document.getElementById('admBtn').addEventListener('click', function () { location.href = 'admin.html'; });   // 같은 창에서 열고, 관리자 페이지의 '← 앱으로'로 돌아옴
     Array.prototype.forEach.call(back.querySelectorAll('.sw[data-k]'), function (b) {
       b.addEventListener('click', function () {
         var cur = read(), k = b.getAttribute('data-k');
-        if (k === 'cal') { if (on(cur, k)) { delete cur.cal; write(cur); applyNow(); } else confirmCal(); return; }   // 켤 때는 안내창을 먼저 보여줌
+        if (k === 'cal') { if (on(cur, k)) calOff(); else confirmCal(); return; }   // 켤 때는 안내창을 먼저 보여줌
         if (on(cur, k)) cur[k] = false; else if (k === 'ex') cur[k] = true; else delete cur[k];
         write(cur);
         applyNow();
