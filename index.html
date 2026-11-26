@@ -28,6 +28,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body,button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}   /* 빠르게 연타해도 더블탭 확대로 먹히지 않게 */
+html,body{overscroll-behavior:none}   /* 아이폰: 화면이 위아래로 튕기며 움직이지 않게(내용이 길면 스크롤은 됨) */
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--font-ui)}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,.wheel:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -337,7 +338,7 @@ h1{font-size:17px}
     <button class="ghost" id="themeBtn" type="button">라이트</button>
   </div>
   <section class="card" id="helpBox" hidden>
-    <small id="appVer" style="display:block;margin-bottom:6px;color:var(--muted)">버전 0.15.0</small>
+    <small id="appVer" style="display:block;margin-bottom:6px;color:var(--muted)">버전 0.15.1</small>
     <p class="note"><b>모드</b> 아래의 <b>계획 / 실행 / 계산</b> 버튼을 누르면 바로 그 모드로 바뀌어요. 달력은 항상 6줄로 보여서(5줄인 달은 아래가 비어요) 달을 넘겨도 아래 메뉴 위치가 그대로예요.<br>· 달 이동: 제목 양옆 ‹ › 버튼, 또는 달력을 <b>왼쪽으로 밀면 다음 달, 오른쪽으로 밀면 이전 달</b>로 넘어가요.<br><br>
     <b>계획</b> 앞으로의 근무 짜기<br>
     · 날짜를 누르면 근무시간이 바뀌어요(평일 7~13시간).<br>

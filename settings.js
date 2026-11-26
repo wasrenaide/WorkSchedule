@@ -14,8 +14,8 @@
 
   var css = document.createElement('style');
   css.textContent =
-    '#setBack{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}' +
-    '#setBox{width:100%;max-width:520px;max-height:88vh;overflow:auto;background:var(--surface);color:var(--fg);border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box}' +
+    '#setBack{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;overscroll-behavior:none}' +
+    '#setBox{width:100%;max-width:520px;max-height:88vh;max-height:88dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;background:var(--surface);color:var(--fg);border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box}' +
     '#setBox h2{margin:0;font-size:17px}' +
     '#setBox .top{position:sticky;top:-16px;z-index:3;display:flex;align-items:center;justify-content:space-between;margin:-16px -16px 8px;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--line)}' +
     '#setBox .top button{font:inherit;font-size:14px;font-weight:700;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}' +
@@ -162,9 +162,13 @@
   })();
 
   var back = null;
-  function close() { if (back) { back.remove(); back = null; } }
+  // 아이폰: 설정 창이 열린 동안 뒤 화면을 고정해야 창 안 스크롤이 끊기지 않음
+  var lockY = 0;
+  function lockPage() { lockY = window.scrollY; document.body.style.cssText += ';position:fixed;top:' + (-lockY) + 'px;left:0;right:0;overflow:hidden'; }
+  function unlockPage() { ['position', 'top', 'left', 'right', 'overflow'].forEach(function (k) { document.body.style[k] = ''; }); window.scrollTo(0, lockY); }
+  function close() { if (back) { back.remove(); back = null; unlockPage(); } }
   function open() {
-    back = document.createElement('div'); back.id = 'setBack';
+    back = document.createElement('div'); back.id = 'setBack'; lockPage();
     // 설정 창은 바깥을 눌러도 닫히지 않고, '닫기' 버튼으로만 닫음(실수로 닫히는 것 방지)
     document.body.appendChild(back);
     build();
