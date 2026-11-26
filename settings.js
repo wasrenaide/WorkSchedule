@@ -485,6 +485,10 @@
     t.textContent = text; t.className = bad ? 'bad' : '';   // 가운데 작은 반투명 팝업, keep(ms) 뒤 흐려지며 사라짐
     clearTimeout(toastT); if (keep) toastT = setTimeout(function () { t.className += ' hide'; }, keep);
   }
+  document.addEventListener('pointerdown', function () {   // 알림이 떠 있을 때 아무 데나 누르면 바로 사라짐(누른 곳의 동작은 그대로)
+    var t = document.getElementById('smsToast');
+    if (t && !/\bhide\b/.test(t.className)) { clearTimeout(toastT); t.className += ' hide'; }
+  }, true);
   function openArrival() {
     var old = document.getElementById('calPop'); if (old) old.remove();
     var cv = drawArrival(), e = document.createElement('div'), list = smsList(), img = cv.toDataURL('image/png'), timer = null;
@@ -510,7 +514,7 @@
         (function poll() {   // 3초마다 결과 확인, 3분까지 (창을 닫아도 계속)
           setTimeout(function () {
             calRpc('app_sms_status', { p_name: lg.name, p_pin: lg.pin }).then(function (s) {
-              if (s && s.ok && s.id === id && s.sent_at) { var ok = /^sent/.test(s.result || ''); smsToast(ok ? '보냈어요 ✓' : '보내지 못했어요: ' + (s.result || ''), !ok, ok ? 1000 : 5000); return; }
+              if (s && s.ok && s.id === id && s.sent_at) { var ok = /^sent/.test(s.result || ''); smsToast(ok ? '보냈어요 ✓' : '보내지 못했어요: ' + (s.result || ''), !ok, ok ? 4000 : 5000); return; }
               if (Date.now() - t0 > 180000) { smsToast('아직 안 갔어요. 맥미니가 켜져 있는지 확인해 주세요.', true, 5000); return; }
               poll();
             });
