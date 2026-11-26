@@ -414,31 +414,33 @@
       '#smsSend:disabled{opacity:.4}#smsSend{flex:none;white-space:nowrap;font:inherit;font-size:15px;line-height:1;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}';
     document.head.appendChild(st);
   })();
-  // 받는 사람 창: 목록(삭제) + 이름·번호 넣고 추가
+  // 받는 사람 창: 목록(삭제) + 이름·번호 넣고 추가. 창 안에서 바꾼 건 임시(draft)로만 두고 '완료'에서 저장, '취소'는 버림
   function openContacts() {
     var old = document.getElementById('calPop'); if (old) old.remove();
     var e = document.createElement('div'); e.id = 'calPop';
+    var draft = smsList().slice();
     function draw() {
-      var list = smsList();
+      var list = draft;
       e.innerHTML = '<div class="cbox"><h3>받는 사람</h3>' +
         '<p style="color:var(--muted);font-size:12px">메인 화면의 ✉ 를 누르면 이 사람들에게 집 도착 시간 이미지를 보내요. 아이폰(iMessage) 번호만 돼요.</p>' +
         '<div class="ctl">' + (list.length ? list.map(function (c, i) { return '<div class="ct"><b>' + esc(c.n) + '</b><span>' + telFmt(c.t) + '</span><button type="button" data-del="' + i + '">삭제</button></div>'; }).join('') : '<div class="ct none">아직 없어요</div>') + '</div>' +
         (list.length < SMS_MAX ? '<div class="cta"><input id="ctName" placeholder="이름" maxlength="8"><input id="ctTel" type="tel" inputmode="numeric" placeholder="010-0000-0000"><button type="button" id="ctAdd">추가</button></div>' : '<p style="font-size:12px;color:var(--muted)">최대 ' + SMS_MAX + '명까지예요.</p>') +
         '<p id="ctErr" style="color:#c62828;font-size:13px;min-height:1em"></p>' +
-        '<p style="color:var(--muted);font-size:12px">바꾼 뒤 ☁ 서버 저장을 누르면 다른 기기에도 반영돼요.</p>' +
-        '<div class="cbtn"><button type="button" id="ctDone" class="pri">완료</button></div></div>';
-      e.querySelector('#ctDone').addEventListener('click', function () { e.remove(); if (back) build(); });
+        '<p style="color:var(--muted);font-size:12px">완료를 누르면 저장돼요. ☁ 서버 저장까지 하면 다른 기기에도 반영돼요.</p>' +
+        '<div class="cbtn"><button type="button" id="ctCancel">취소</button><button type="button" id="ctDone" class="pri">완료</button></div></div>';
+      e.querySelector('#ctCancel').addEventListener('click', function () { e.remove(); });   // 바꾼 것 버림
+      e.querySelector('#ctDone').addEventListener('click', function () { saveSmsList(draft); e.remove(); if (back) build(); });
       Array.prototype.forEach.call(e.querySelectorAll('[data-del]'), function (b) {
-        b.addEventListener('click', function () { var l = smsList().slice(); l.splice(+b.getAttribute('data-del'), 1); saveSmsList(l); draw(); });
+        b.addEventListener('click', function () { draft.splice(+b.getAttribute('data-del'), 1); draw(); });
       });
       var add = e.querySelector('#ctAdd');
       if (add) add.addEventListener('click', function () {
         var n = e.querySelector('#ctName').value.trim(), t = e.querySelector('#ctTel').value.replace(/\D/g, ''), err = e.querySelector('#ctErr');
         if (!n) { err.textContent = '이름을 적어 주세요.'; return; }
         if (!/^01[0-9]{8,9}$/.test(t)) { err.textContent = '휴대폰 번호를 확인해 주세요.'; return; }
-        var l = smsList().slice();
+        var l = draft;
         if (l.some(function (c) { return c.t === t; })) { err.textContent = '이미 있는 번호예요.'; return; }
-        l.push({ n: n, t: t }); saveSmsList(l); draw();
+        l.push({ n: n, t: t }); draw();
       });
     }
     draw();
