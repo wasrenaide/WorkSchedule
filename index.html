@@ -338,10 +338,10 @@ h1{font-size:17px}
     <button class="ghost" id="themeBtn" type="button">라이트</button>
   </div>
   <section class="card" id="helpBox" hidden>
-    <small id="appVer" style="display:block;margin-bottom:6px;color:var(--muted)">버전 0.15.1</small>
+    <small id="appVer" style="display:block;margin-bottom:6px;color:var(--muted)">버전 0.16.0</small>
     <p class="note"><b>모드</b> 아래의 <b>계획 / 실행 / 계산</b> 버튼을 누르면 바로 그 모드로 바뀌어요. 달력은 항상 6줄로 보여서(5줄인 달은 아래가 비어요) 달을 넘겨도 아래 메뉴 위치가 그대로예요.<br>· 달 이동: 제목 양옆 ‹ › 버튼, 또는 달력을 <b>왼쪽으로 밀면 다음 달, 오른쪽으로 밀면 이전 달</b>로 넘어가요.<br><br>
     <b>계획</b> 앞으로의 근무 짜기<br>
-    · 날짜를 누르면 근무시간이 바뀌어요(평일 7~13시간).<br>
+    · 날짜를 누르면 근무시간이 1시간씩 바뀌어요. <b>▲ 올림</b>이면 +1시간, <b>▼ 내림</b>이면 -1시간(1~16시간, 운동 있는 날은 최대 15시간). 주말·공휴일은 첫 터치가 8시간이고, 1시간에서 내림하면 다시 쉬는 날이 돼요.<br>
     · 날짜 아래 칸은 누를 때마다 빈칸 → 운동(초록) → 약속(주황) → 빈칸. 약속은 그날 8시간 고정이고, 토요일은 운동만 돼요. ▲ 올림 / ▼ 내림으로 순서 방향을 바꿔요.<br>
     · <b>일정</b> 버튼: 켜고 평일을 누르면 <b>휴가 / 교육 / 일정 / 시간연차</b>를 고르는 창이 떠요. 시간연차는 1~7시간을 고르고, 칸에 ‘−3h’처럼 보여요. 휴가는 쉬는 날, 교육은 8시간, 일정은 4시간으로 시작해요(나중에 바꿀 수 있어요). 일정을 고르면 칸에 보일 이름(최대 5글자)을 적고, 그 칸을 눌러 고쳐요. 해제도 이 창에서 해요.<br>
 
@@ -352,7 +352,7 @@ h1{font-size:17px}
     <b>새 달 시작</b><br>
     · 처음 여는 달은 달력이 흐려지고 <b>이 달 설정하기</b>가 떠요. 둘 중 하나를 골라요.<br>
     · <b>필수로 시작</b>: 평일 8시간. 다른 날을 바꿔도 나머지는 그대로예요.<br>
-    · <b>최대로 채우기</b>: 월 최대 시간에 맞춰 자동으로 나눠요. 하루 길이는 근무시간 + 운동 1시간으로 보고, 긴 날을 월초에 모아요.<br>
+    · <b>최대로 채우기</b>: 월 최대 시간에 맞춰 처음 한 번 자동으로 나눠요. 그 뒤로 한 날을 고쳐도 다른 날은 안 바뀌어요. 하루 길이는 근무시간 + 운동 1시간으로 보고, 긴 날을 월초에 모아요.<br>
     · <b>패밀리데이</b>(21일이 속한 주 금요일): 선택창에서 휴가(연차)로 처리할지 일반 근무일로 둘지 골라요. 고른 값은 기억해요.<br>
     · <b>월 초기화</b>도 같은 선택창이 떠요. 오늘부터 다시 시작하고 지난 날은 그대로예요. 오늘 이후 주말 근무·휴가(연차)·약속·일정(지정한 시간)을 넣어 뒀다면 <b>초기화해도 유지할 것</b>을 체크해서 골라요(기본은 모두 유지, 체크를 끄면 같이 지워져요). <b>이 달 전부 지우기</b>는 지난 날 기록까지 모두 지우고 설정 전 상태로 돌려요(한 번 더 확인해요).<br>· <b>7일 연속 근무</b>가 되면 아래 요약에 ⚠ 경고가 뜨고, 걸린 날짜 칸에 빨간 테두리가 보여요. 지난달에서 이어지거나 다음 달로 이어지는 경우도 알려줘요.<br><br>
     <b>실행</b> 오늘까지의 실제 기록<br>
@@ -395,8 +395,8 @@ h1{font-size:17px}
 (function(){
   var $=function(i){return document.getElementById(i)};
   var CAPS={28:208,29:215,30:222,31:230}, CAPS64={28:256,29:265,30:274,31:283}, LIM=52,   // 주 52시간제 / 64시간제 월 최대(64의 29일은 임시값)
-       BASE=[8,10,11,13], EX_MAX=12;   // 운동 있는 날은 최대 12시간   // 29일(윤년)은 임시값
-  var WEEKDAY_CYCLE=['7','8','9','10','11','12','13'], HOLIDAY_CYCLE=WEEKDAY_CYCLE, WEEKEND_CYCLE=['','8','10','11','6'];   // 평일·공휴일 터치는 숫자만 돌림, 주말은 마지막 다음에 쉼으로 돌아옴. 휴무·휴일·자동은 수기입력 돌림판
+       BASE=[8,10,11,13], EX_MAX=12, EX_HAND_MAX=15;   // 운동 있는 날: 자동으로 나눌 때 최대 12시간, 직접 고를 때(터치·수기입력) 최대 15시간   // 29일(윤년)은 임시값
+  var TAP_MIN=1, TAP_MAX=16;   // 날짜 터치(올림/내림)로 바꿀 수 있는 시간 범위. 1시간 단위   // 평일·공휴일 터치는 숫자만 돌림, 주말은 마지막 다음에 쉼으로 돌아옴. 휴무·휴일·자동은 수기입력 돌림판
   function capOf(n){return (LIM===64?CAPS64:CAPS)[n]}
   var now=new Date(), vy=now.getFullYear(), vm=now.getMonth();
   // 저장 안 된 변경 되돌리기·서버에서 불러오기로 화면을 새로 불러온 직후에는, 보던 달을 그대로 유지(평소 앱을 열 때는 오늘이 있는 달)
@@ -549,7 +549,7 @@ h1{font-size:17px}
     days.forEach(function(d){
       var m=manual[d.id];
       worked[d.id]=d.we?!!isHrs(m):(isHrs(m)?true:(m==='off'||m==='leave'||(!m&&HOL[d.id]))?false:true);
-      if(isHrs(m)){var e=exOk(d)&&m!=='edu'&&exf[d.id]===true;mh[d.id]={base:baseOf(m),ex:e,h:(e&&baseOf(m)>EX_MAX?EX_MAX:baseOf(m)),edu:m==='edu'}}   // 직접 고른 날은 운동과 상관없이 고른 시간 그대로
+      if(isHrs(m)){var e=exOk(d)&&m!=='edu'&&exf[d.id]===true;mh[d.id]={base:baseOf(m),ex:e,h:(e&&baseOf(m)>EX_HAND_MAX?EX_HAND_MAX:baseOf(m)),edu:m==='edu'}}   // 직접 고른 날은 운동과 상관없이 고른 시간 그대로
     });
     var runIds=[];
     for(i=0;i<days.length&&!err;i++){
@@ -612,14 +612,14 @@ h1{font-size:17px}
   }
   window.__buildPlan=buildPlan;
 
-  // 계획 모드에서 날짜를 고치면: 그 날짜 '앞'의 자동 값은 지금 값으로 고정하고, '뒤'의 자동 값만 총 시간에 맞춰 다시 계산
+  // 계획 모드에서 날짜를 고치면: 다른 날짜의 자동 값은 전부 지금 값으로 고정(앞·뒤 모두). 고친 날만 바뀌고 나머지는 자동으로 안 바뀜
+  // (예전에는 뒤쪽 날짜를 총 시간에 맞춰 다시 계산했음 → 0.16.0부터 처음 설정할 때만 맞춤)
   function lockBefore(id){
     var c=cur(),ds=monthDays(),r=buildPlan(ds,c.d,c.x,autoPrior(),capOf(ds.length),c.xf),fmMin=curFm()==='min';
     ds.forEach(function(d){
       if(fmMin)return;   // 최소 모드: 시간은 자동으로 안 바뀌므로 굳히거나 풀지 않음
       var rw=r.rows[d.id];
-      if(d.id<id){if(rw&&rw.auto&&!c.d[d.id]){c.d[d.id]=String(rw.h);c.lk[d.id]=1}}
-      else if(c.lk[d.id]){delete c.d[d.id];delete c.lk[d.id]}   // 뒤쪽에 이전에 고정해 둔 값은 다시 자동으로
+      if(d.id!==id&&rw&&rw.auto&&!c.d[d.id]){c.d[d.id]=String(rw.h);c.lk[d.id]=1}
     });
     if(!c.xf){ds.forEach(function(d){var rw=r.rows[d.id];if(rw&&rw.ex&&exOk(d)&&c.x[d.id]!==false)c.x[d.id]=true});c.xf=true}
   }
@@ -1006,7 +1006,7 @@ h1{font-size:17px}
         if(tg==='dine'){c.x[xid]='dine';c.d[xid]='8';delete c.lk[xid]}                     // 회식: 근무시간 8로 고정
         else{
           if(st==='dine'&&c.d[xid]==='8'&&[0,6].indexOf(new Date(xid+'T00:00:00').getDay())<0)delete c.d[xid];   // 평일만 자동으로 되돌림(토요일은 8시간 근무 유지)                                   // 회식 해제: 8 고정도 풀어 자동으로
-          if(tg==='on'){c.x[xid]=true;if(parseInt(c.d[xid],10)>EX_MAX)c.d[xid]=String(EX_MAX)}   // 운동 켜면 13 → 12
+          if(tg==='on'){c.x[xid]=true;if(baseOf(c.d[xid]||'')>EX_HAND_MAX)c.d[xid]=String(EX_HAND_MAX)}   // 운동 켜면 16 → 15
           else delete c.x[xid];                                                              // 운동안함
         }
       }
@@ -1033,16 +1033,24 @@ h1{font-size:17px}
     if(id<idOf(new Date())){setHint('지난 날은 실행 모드에서 바꿔요.');return}   // 지난 날은 근무 기록이 없어도 계획 모드에서 바꾸지 않음
     if(handMode){openWheel(id);return}
     if(code==='leave'||code==='edu'){setHint(FILLUI?'휴가·교육 날짜는 일정 버튼을 켜고 바꿔요.':'연차·교육 날짜는 연차·교육 버튼을 켜고 바꿔요.');return}
-    var cyc=we?WEEKEND_CYCLE:(HOL[id]?HOLIDAY_CYCLE:WEEKDAY_CYCLE),exDay=isExNow(id);
-    if(exDay)cyc=cyc.filter(function(v){return v===''||+v<=EX_MAX});
-    var i=cyc.indexOf(code);
-    if(FILLUI&&i<0&&!we&&!code&&curFm()==='min'){var rwS=buildPlan(monthDays(),c.d,c.x,autoPrior(),capOf(monthDays().length),c.xf).rows[id];if(rwS)i=cyc.indexOf(String(rwS.h))}   // 최소 모드: 보이는 시간에서 이어서
-    if(dirDown){   // 내림: 순서를 거꾸로. 자동 값에서 시작하면 지금 보이는 시간에서 1시간 내림
-      if(i>=0)next=cyc[(i-1+cyc.length)%cyc.length];
-      else if(!we){var ds1=monthDays(),rw1=buildPlan(ds1,c.d,c.x,autoPrior(),capOf(ds1.length),c.xf).rows[id];next=rw1?String(Math.max(7,Math.min(exDay?EX_MAX:13,(rw1.h%1===0?rw1.h-1:Math.floor(rw1.h))))):cyc[cyc.length-1]}
-      else next=cyc[cyc.length-1];
-    }else next=(i<0&&we)?'8':cyc[(i+1)%cyc.length];   // 올림: 주말 첫 터치는 8부터
-    if(c.lk[id]){i=cyc.indexOf(c.d[id]||'')}   // 고정돼 있던 값에서 이어서 돌림
+    // 터치: 올림이면 +1시간, 내림이면 -1시간 (1~16시간, 운동 있는 날은 최대 EX_HAND_MAX). 끝에 닿으면 더 안 바뀌고 안내만.
+    // 주말·공휴일(쉬는 날)은 빈 칸에서 올림 첫 터치가 8시간, 1시간에서 내림하면 다시 쉼.
+    var rest=we||!!HOL[id],exDay=isExNow(id),hiH=exDay?EX_HAND_MAX:TAP_MAX,shown=null;   // shown: 지금 칸에 보이는 시간
+    if(/^[0-9]+(:[0-9]{2})?$/.test(code))shown=baseOf(code);
+    else if(!code){var dsT=monthDays(),rwT=buildPlan(dsT,c.d,c.x,autoPrior(),capOf(dsT.length),c.xf).rows[id];if(rwT)shown=rwT.h}
+    if(shown===null){
+      if(dirDown){setHint('쉬는 날이에요. ▲ 올림으로 바꿔서 눌러요.');return}
+      next='8';
+    }else if(dirDown){
+      var vD=shown%1?Math.floor(shown):shown-1;
+      if(vD>hiH)vD=hiH;
+      if(vD<TAP_MIN){if(rest)next='';else{setHint('최소 '+TAP_MIN+'시간이에요.');return}}
+      else next=String(vD);
+    }else{
+      var vU=shown%1?Math.ceil(shown):shown+1;
+      if(vU>hiH){setHint(exDay&&hiH<TAP_MAX?'운동 있는 날은 최대 '+EX_HAND_MAX+'시간이에요.':'최대 '+TAP_MAX+'시간이에요.');return}
+      next=String(Math.max(vU,TAP_MIN));
+    }
     var wasEmpty=!code;
     lockBefore(id);delete c.lk[id];
     if(next)c.d[id]=next;else{delete c.d[id];if(c.sc)delete c.sc[id]}
@@ -1251,7 +1259,7 @@ h1{font-size:17px}
     sheetMode='plan';sheetId=id;
     wheelItems=[{l:we?'쉼':HOL[id]?'휴일':'자동',v:''}];
     if(!we&&!HOL[id])wheelItems.push({l:'휴무',v:'off'});
-    var maxN=isExNow(id)?EX_MAX:16;
+    var maxN=isExNow(id)?EX_HAND_MAX:16;
     for(var n=1;n<=maxN;n++)wheelItems.push({l:String(n),v:String(n)});
     var idx=0,mm0=0,b0=code?baseOf(code):0;
     if(code&&code!=='off'&&code!=='leave'&&code!=='edu'){idx=Math.max(0,wheelItems.findIndex(function(w){return w.v===String(Math.floor(b0))}));mm0=Math.round((b0%1)*60)}
@@ -1289,7 +1297,7 @@ h1{font-size:17px}
     if(sheetMode==='cex'){cs.ex=wIdx(wheelEls[0])*60+wIdx(wheelEls[1]);closeSheet();csSave();renderCalc();return}
     if(sheetMode==='plan'){
       var v=wheelItems[wIdx(wheelEls[0])].v,wasE=!c.d[id],mn=wIdx(wheelEls[1]);
-      if(/^[0-9]+$/.test(v)&&mn>0){v=v+':'+pad(mn);if(isExNow(id)&&baseOf(v)>EX_MAX)v=String(EX_MAX)}   // 분이 있으면 '10:30' 꼴로 저장(운동 있는 날은 최대 12시간)
+      if(/^[0-9]+$/.test(v)&&mn>0){v=v+':'+pad(mn);if(isExNow(id)&&baseOf(v)>EX_HAND_MAX)v=String(EX_HAND_MAX)}   // 분이 있으면 '10:30' 꼴로 저장(운동 있는 날은 최대 15시간)
       lockBefore(id);delete c.lk[id];
       if(v)c.d[id]=v;else delete c.d[id];
       autoSatEx(c,id,wasE,!!v);
@@ -1398,6 +1406,7 @@ h1{font-size:17px}
       Object.keys(m.lk).forEach(function(i){if(m.d)delete m.d[i]});m.lk={};
       if(db)dirty[k]=true;
     });
+    freezeAutoAll();   // 새 최대에 맞춘 값을 다시 고정
     limPend=false;persistAll();saveLim();render();
   }
   $('cap').addEventListener('click',function(e){if(e.target&&e.target.id==='fitBtn'&&!ro())fitLim()});
@@ -1588,7 +1597,7 @@ h1{font-size:17px}
         (sc.length?keepRow('sc','일정 '+sc.length+'일 (지정한 시간)',sc.map(function(id){var dd=new Date(id+'T00:00:00');return dd.getDate()+'일('+'일월화수목금토'[dd.getDay()]+') '+c0d(id)+'시간'}).join(', ')):'')+'</div>':'')+
       (FILLUI?'<div class="keepbar"><b>패밀리데이</b><small>'+(+fdId().slice(8))+'일(금)을 어떻게 할까요?</small><button type="button" class="keeprow" data-k="fd" aria-pressed="'+fdLeaveGet()+'"><span class="ck">'+(fdLeaveGet()?'✓':'')+'</span><span class="kt"><b>패밀리데이 휴가로 처리</b><small>켜면 휴가로 쉬되 월 필수 근무시간은 그대로예요. 끄면 일반 근무일이에요</small></span></button></div>':'')+
       '<button type="button" class="fopt" data-m="min"><b>필수로 시작</b><small>평일 8시간으로 채워요(주 40시간 기준). 다른 날을 고쳐도 나머지 숫자는 자동으로 안 바뀌어요.</small></button>'+
-      '<button type="button" class="fopt" data-m="max"><b>최대로 채우기</b><small>월 최대 '+cap+'시간에 맞춰 자동으로 나눠요. 한 날을 고치면 뒤쪽 날짜가 다시 맞춰져요.</small></button>'+
+      '<button type="button" class="fopt" data-m="max"><b>최대로 채우기</b><small>월 최대 '+cap+'시간에 맞춰 처음 한 번 나눠요. 그 뒤로 한 날을 고쳐도 다른 날은 자동으로 안 바뀌어요.</small></button>'+
       (reset?'<button type="button" class="fopt fall" data-m="all"><b>이 달 전부 지우기</b><small>지난 날 기록까지 이 달의 모든 입력을 지우고, 설정 전 상태로 돌아가요. ↶ 되돌리기로 한 단계 되돌릴 수 있어요.</small></button>':'')+
       '<button type="button" class="ghost" id="fillCancel">'+(reset?'취소':'나중에')+'</button></div>';
     document.body.appendChild(e);
@@ -1620,8 +1629,29 @@ h1{font-size:17px}
       }
       if(FILLUI&&fdLv){var fid=fdId(),fw=new Date(fid+'T00:00:00').getDay();if(fid>=idOf(new Date())&&fw>=1&&fw<=5&&!HOL[fid]&&!c.d[fid]){c.d[fid]='leave';if(!c.fv)c.fv={};c.fv[fid]=true}}   // 패밀리데이를 휴가로: 오늘 이후이고 이미 입력한 게 없을 때만
       c.fm=b.getAttribute('data-m');if(c.fm==='max')c.pd=1;else delete c.pd;   // pd: 새 기본 선호 근무시간을 쓰는 달
+      if(c.fm==='max')freezeAuto(key());   // 처음에만 월 최대에 맞추고 바로 고정(이후 수정은 그 날만 바뀜)
       save();closeFillSheet();render();
     })});
+  }
+  // '최대로 채우기' 달: 처음 맞춘 자동 값을 오늘 이후 날짜마다 고정(lk 표시).
+  // 그 뒤로 한 날을 고쳐도 다른 날은 자동으로 안 바뀜. (설정할 때·앱을 열 때·맞추기 뒤에 실행)
+  function freezeAuto(k){
+    var m=all[k];if(!m||m.fm!=='max')return false;
+    var t=idOf(new Date()),sy=vy,sm=vm,ch=false,p=k.split('-');
+    try{
+      vy=+p[0];vm=+p[1]-1;
+      var c=cur(),ds=monthDays(),r=buildPlan(ds,c.d,c.x,autoPrior(),capOf(ds.length),c.xf);
+      ds.forEach(function(d){var rw=r.rows[d.id];if(d.id>=t&&rw&&rw.auto&&!c.d[d.id]){c.d[d.id]=String(rw.h);c.lk[d.id]=1;ch=true}});
+      if(!c.xf){ds.forEach(function(d){var rw=r.rows[d.id];if(rw&&rw.ex&&exOk(d)&&c.x[d.id]!==false)c.x[d.id]=true});c.xf=true;ch=true}
+      if(ch&&db)dirty[k]=true;
+    }finally{vy=sy;vm=sm}
+    return ch;
+  }
+  function freezeAutoAll(){   // 이번 달부터 앞으로의 '최대로 채우기' 달 전부
+    if(!FILLUI)return false;
+    var k0=idOf(new Date()).slice(0,7),ch=false;
+    Object.keys(all).sort().forEach(function(k){if(k>=k0&&freezeAuto(k))ch=true});
+    return ch;
   }
   // 예전부터 입력해 둔 달: 지금 보이는 시간을 그대로 굳히고 '최소' 모드(자동으로 안 바뀜)로 전환
   function migrateFill(){
@@ -1658,7 +1688,7 @@ h1{font-size:17px}
   function startLocal(){
     try{var raw=localStorage.getItem(LKEY);if(raw)all=JSON.parse(raw)||{}}catch(e){}
     try{var rl=localStorage.getItem('plan-limit-v1');if(rl==='64'){LIM=64}else if(rl&&rl.charAt(0)==='{'){var jl=JSON.parse(rl);LIM=jl.h===64?64:52;limPend=!!jl.pend}}catch(e){}
-    setSync('이 기기에만 저장 중');migrateFv();migrateFill();loadUndo();syncPrev();render();
+    setSync('이 기기에만 저장 중');migrateFv();migrateFill();if(freezeAutoAll())try{localStorage.setItem(LKEY,JSON.stringify(all))}catch(e){}loadUndo();syncPrev();render();
   }
   function startDb(d){
     db=d;setSync('불러오는 중…');
