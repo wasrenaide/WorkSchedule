@@ -75,10 +75,12 @@
     '#cloudRow{gap:8px;flex-wrap:nowrap;align-items:center}#cloudOpen{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#setOpen,#updPill{flex:none;white-space:nowrap}';   // 한 줄 고정(글자가 길어져도 줄이 늘지 않게)
   document.head.appendChild(css);
 
+  // 톱니(설정) 그림: 글자 ⚙ 는 아이폰에서 컬러 이모지로 나와 혼자 튐 → ? 버튼처럼 글자색 선 그림으로. 앱 안의 모든 톱니가 이것을 씀
+  var GEAR_SVG = '<svg class="gi" width="1em" height="1em" style="vertical-align:-.14em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M19.1 9.3L21.8 10.0L21.8 14.0L19.1 14.7L18.9 15.1L20.3 17.5L17.5 20.3L15.1 18.9L14.7 19.1L14.0 21.8L10.0 21.8L9.3 19.1L8.9 18.9L6.5 20.3L3.7 17.5L5.1 15.1L4.9 14.7L2.2 14.0L2.2 10.0L4.9 9.3L5.1 8.9L3.7 6.5L6.5 3.7L8.9 5.1L9.3 4.9L10.0 2.2L14.0 2.2L14.7 4.9L15.1 5.1L17.5 3.7L20.3 6.5L18.9 8.9Z"/><circle cx="12" cy="12" r="3"/></svg>';
   var row = document.getElementById('cloudRow');
   if (!row) { row = document.createElement('div'); row.id = 'cloudRow'; row.style.cssText = 'display:flex;justify-content:center;margin:2px 0 8px'; document.body.appendChild(row); }
   var btn = document.createElement('button');
-  btn.id = 'setOpen'; btn.type = 'button'; btn.textContent = '⚙ 설정';
+  btn.id = 'setOpen'; btn.type = 'button'; btn.innerHTML = GEAR_SVG + ' 설정';
   row.appendChild(btn);
   btn.addEventListener('click', open);
 
@@ -225,7 +227,7 @@
     ['지난 기록 지우기', '누르면 지울 달을 고르는 창이 떠요. 이번 달과 앞으로의 달은 지우지 않고, 이 폰에 기록이 남아 있는 지난 달만 목록에 떠요(없으면 ‘지울 달 없음’). 이 폰에서 지워지고, 서버에도 지우려면 지운 뒤 ☁ 서버 저장을 눌러요. 저장 전에는 "저장 안 한 변경 되돌리기"로 복구할 수 있고, 저장하면 되돌릴 수 없어요. 기록이 없는 지난 달은 빈 달로 보여요.'],
     ['기기 이름', '이 기기를 부르는 이름이에요. 서버에 저장할 때 같이 올라가서, 다른 기기에서 "아이패드에서 5분 전에 저장했어요"처럼 누가 바꿨는지 보여줘요. 정하지 않으면 아이폰·아이패드·맥 등으로 자동으로 붙어요.'],
     ['캘린더 출근 연동', '내 출근일을 폰 캘린더에 "출근" 구독 캘린더로 보여줘요. 기본은 꺼져 있어요.<br>· 서버에 로그인한 상태에서 켜요.<br>· 켜면 구독 주소가 만들어져요. <b>구독 추가</b>를 누르면 폰 캘린더에 "출근" 캘린더가 새로 생겨요(읽기 전용).<br>· ☁ 서버 저장을 누를 때마다 출근 일정이 추가·삭제돼요. 폰이 가져오는 데 몇 분~몇 시간 걸릴 수 있어요.<br>· <b>주소 복사</b>는 다른 기기에서 구독할 때 써요. 주소를 아는 사람은 내 출근일을 볼 수 있으니 남에게 알리지 마세요. 새어 나갔다면 <b>새 주소</b>를 누르면 이전 주소는 못 써요(새 주소로 다시 구독).<br>· 알람 단축어 설정은 관리자에게 문의해 주세요.'],
-    ['근무 문자 받기', '켜면 메인 화면 맨 아래 왼쪽에 <b>✉</b>(문자 보내기) 버튼이 생겨요. 기본은 꺼져 있어요.<br>· 스위치를 켠 뒤 이름 옆 <b>⚙</b> 를 누르면 받는 사람을 여러 명 넣고 뺄 수 있어요(이름 + 아이폰 번호).<br>· 아이폰(iMessage)으로만 보내요.<br>· 받는 사람 목록은 ☁ 서버 저장 때 같이 올라가요.'],
+    ['근무 문자 받기', '켜면 메인 화면 맨 아래 왼쪽에 <b>✉</b>(문자 보내기) 버튼이 생겨요. 기본은 꺼져 있어요.<br>· 스위치를 켠 뒤 이름 옆 <b>' + GEAR_SVG + '</b> 를 누르면 받는 사람을 여러 명 넣고 뺄 수 있어요(이름 + 아이폰 번호).<br>· 아이폰(iMessage)으로만 보내요.<br>· 받는 사람 목록은 ☁ 서버 저장 때 같이 올라가요.'],
     ['문자 보내기', '오늘부터 4주(일요일 시작)의 집 도착 시간을 달력 이미지로 만들어요. <b>공유</b>를 누르면 메시지·카톡 등으로 보낼 수 있어요.<br>· 7:35 출근 + 근무 + 점심 1시간(4시간 이하 근무는 없음) + 운동 1시간으로 퇴근 시각을 잡고, 퇴근차 기준으로 집 도착 시간을 적어요.<br>· 약속 날은 ?시, 토·일·공휴일 근무는 출근으로 적어요.<br>· 이 폰에 있는 근무표로 그려요(☁ 서버 불러오기 뒤에 누르면 최신).'],
     ['앱 업데이트', '새 버전이 있는지 확인해요. 갱신해도 근무 기록과 설정은 그대로 남아요.'],
     ['관리자', '사용자 관리와 월별 필수 근무시간을 입력하는 페이지예요. 관리자 비밀번호가 있어야 들어갈 수 있어요.']
@@ -396,8 +398,6 @@
     if (Array.isArray(o.smsList)) return o.smsList;
     return o.smsTo ? [{ n: '나', t: o.smsTo }] : [];   // 예전 한 명짜리 번호(smsTo)는 목록 첫 줄로
   }
-  // ? 버튼과 같은 색·굵기로 보이게 그린 톱니(글자 ⚙ 는 아이폰에서 컬러 이모지로 나와 혼자 튐)
-  var GEAR_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M19.1 9.3L21.8 10.0L21.8 14.0L19.1 14.7L18.9 15.1L20.3 17.5L17.5 20.3L15.1 18.9L14.7 19.1L14.0 21.8L10.0 21.8L9.3 19.1L8.9 18.9L6.5 20.3L3.7 17.5L5.1 15.1L4.9 14.7L2.2 14.0L2.2 10.0L4.9 9.3L5.1 8.9L3.7 6.5L6.5 3.7L8.9 5.1L9.3 4.9L10.0 2.2L14.0 2.2L14.7 4.9L15.1 5.1L17.5 3.7L20.3 6.5L18.9 8.9Z"/><circle cx="12" cy="12" r="3"/></svg>';
   function smsActive(o) { return smsList(o).filter(function (c) { return !c.off; }).map(function (c) { return { n: c.n, t: c.t }; }); }   // 켜 둔 사람만
   function saveSmsList(list) { var cur = read(); cur.smsList = list; delete cur.smsTo; write(cur); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -519,7 +519,7 @@
     e.id = 'calPop';   // 캘린더 안내창과 같은 모양(CSS)을 씀
     var rc = list.map(function (c) { return esc(c.n); }).join(', ');
     e.innerHTML = '<div class="cbox"><h3>문자 보내기</h3><img id="arrImg" alt="집 도착 시간 이미지" style="width:100%;border-radius:8px;border:1px solid var(--line)">' +
-      '<p class="rcv"><b>받는 사람</b> ' + (rc || '없음 (⚙ 설정 → 근무 문자 받기 ⚙ 에서 추가하거나 켜 주세요)') + '</p>' +
+      '<p class="rcv"><b>받는 사람</b> ' + (rc || '없음 (' + GEAR_SVG + ' 설정 → 근무 문자 받기 ' + GEAR_SVG + ' 에서 추가하거나 켜 주세요)') + '</p>' +
       '<p id="arrMsg" style="color:var(--muted);font-size:12px">보내기를 누르면 창이 닫히고, 맥미니가 바로 아이폰 문자(iMessage)로 보내요. 보내지면 가운데에 ‘보냈어요 ✓’가 잠깐 떠요.</p>' +
       '<div class="cbtn"><button type="button" id="arrNo">닫기</button><button type="button" id="arrGo" class="pri"' + (list.length ? '' : ' disabled') + '>보내기</button></div></div>';
     document.body.appendChild(e);
@@ -573,7 +573,7 @@
       var nC = smsActive(o).length, nAll = smsList(o).length;   // 근무 문자 받기: 이름 옆 ⚙ 를 누르면 받는 사람 목록 창
       var smsOn = on(o, 'sms');   // ⚙ 는 스위치를 켰을 때만 누를 수 있음
       h += '<div class="it"><div class="t"><b>근무 문자 받기</b>' + hq('근무 문자 받기') + '<button type="button" class="hq gear" id="smsGear" aria-label="받는 사람 설정"' + (smsOn ? '' : ' disabled') + '>' + GEAR_SVG + '</button>' +
-        '<small class="m">' + (!smsOn ? '켜면 ⚙ 에서 받는 사람을 넣어요' : nC ? '받는 사람 ' + nC + '명' + (nAll > nC ? ' (꺼 둠 ' + (nAll - nC) + '명)' : '') : nAll ? '모두 꺼 둠 · ⚙ 에서 켜기' : '받는 사람 없음 · ⚙ 에서 추가') + '</small></div>' +
+        '<small class="m">' + (!smsOn ? '켜면 ' + GEAR_SVG + ' 에서 받는 사람을 넣어요' : nC ? '받는 사람 ' + nC + '명' + (nAll > nC ? ' (꺼 둠 ' + (nAll - nC) + '명)' : '') : nAll ? '모두 꺼 둠 · ' + GEAR_SVG + ' 에서 켜기' : '받는 사람 없음 · ' + GEAR_SVG + ' 에서 추가') + '</small></div>' +
         '<button type="button" class="sw' + (on(o, 'sms') ? ' on' : '') + '" data-k="sms" aria-label="근무 문자 받기"></button></div>';
     }
     h += '<div class="it"><div class="t"><b>지난 기록 지우기</b>' + hq('지난 기록 지우기') + '</div><button type="button" class="mini" id="purgeOpen"' + (pastMonths().length ? '' : ' disabled') + '>' + (pastMonths().length ? '달 선택' : '지울 달 없음') + '</button></div>' +
