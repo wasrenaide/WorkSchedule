@@ -410,6 +410,7 @@
       '#calPop .cta{display:flex;gap:6px;margin-top:8px}#calPop .cta input{min-width:0;font:inherit;font-size:15px;padding:9px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}' +
       '#calPop .cta #ctName{flex:0 0 28%}#calPop .cta #ctTel{flex:1}#calPop .cta button{flex:none;font:inherit;font-size:14px;font-weight:700;padding:9px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent)}' +
       '#calPop .rcv{font-size:13px;color:var(--fg);margin:8px 0 0}' +
+      '#smsToast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:95;max-width:calc(100% - 64px);padding:10px 18px;border-radius:14px;background:rgba(40,40,44,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:14px;text-align:center;pointer-events:none;transition:opacity .25s}#smsToast.bad{background:rgba(198,40,40,.85)}#smsToast.hide{opacity:0}' +
       '#smsSend:disabled{opacity:.4}#smsSend{flex:none;white-space:nowrap;font:inherit;font-size:15px;line-height:1;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}';
     document.head.appendChild(st);
   })();
@@ -474,6 +475,14 @@
       }).catch(function () {});
     } catch (x) {}
   }
+  // 화면 가운데에 잠깐 뜨는 작은 알림 (문자 보내기 결과). keep: 보이는 시간(ms)
+  var toastT = null;
+  function smsToast(text, bad, keep) {
+    var t = document.getElementById('smsToast');
+    if (!t) { t = document.createElement('div'); t.id = 'smsToast'; document.body.appendChild(t); }
+    t.textContent = text; t.className = bad ? 'bad' : '';   // 가운데 작은 반투명 팝업, keep(ms) 뒤 흐려지며 사라짐
+    clearTimeout(toastT); if (keep) toastT = setTimeout(function () { t.className += ' hide'; }, keep);
+  }
   function openArrival() {
     var old = document.getElementById('calPop'); if (old) old.remove();
     var cv = drawArrival(), e = document.createElement('div'), list = smsList(), img = cv.toDataURL('image/png'), timer = null;
@@ -481,7 +490,7 @@
     var rc = list.map(function (c) { return esc(c.n); }).join(', ');
     e.innerHTML = '<div class="cbox"><h3>문자 보내기</h3><img id="arrImg" alt="집 도착 시간 이미지" style="width:100%;border-radius:8px;border:1px solid var(--line)">' +
       '<p class="rcv"><b>받는 사람</b> ' + (rc || '없음 (⚙ 설정 → 근무 문자 받기 ⚙ 에서 추가)') + '</p>' +
-      '<p id="arrMsg" style="color:var(--muted);font-size:12px">보내기를 누르면 맥미니가 바로 아이폰 문자(iMessage)로 보내요.</p>' +
+      '<p id="arrMsg" style="color:var(--muted);font-size:12px">보내기를 누르면 창이 닫히고, 맥미니가 바로 아이폰 문자(iMessage)로 보내요. 보내지면 가운데에 ‘보냈어요 ✓’가 잠깐 떠요.</p>' +
       '<div class="cbtn"><button type="button" id="arrNo">닫기</button><button type="button" id="arrGo" class="pri"' + (list.length ? '' : ' disabled') + '>보내기</button></div></div>';
     document.body.appendChild(e);
     document.getElementById('arrImg').src = img;
@@ -495,15 +504,15 @@
         if (!r || !r.ok) { go.disabled = false; say('요청하지 못했어요. ' + (SMS_ERR[r && r.error] || '서버에 문자 기능이 아직 준비되지 않았을 수 있어요.'), true); return; }
         var id = r.id, t0 = Date.now();
         smsPing();   // 맥미니에 '새 요청' 실시간 신호(놓쳐도 맥미니가 5분마다 직접 확인)
-        say('맥미니에 보냈어요. 문자가 가기를 기다리는 중…');
-        (function poll() {   // 5초마다 결과 확인, 3분까지
-          timer = setTimeout(function () {
+        clearTimeout(timer); e.remove();   // 요청이 들어가면 창은 바로 닫고, 결과는 가운데 작은 알림으로
+        (function poll() {   // 3초마다 결과 확인, 3분까지 (창을 닫아도 계속)
+          setTimeout(function () {
             calRpc('app_sms_status', { p_name: lg.name, p_pin: lg.pin }).then(function (s) {
-              if (s && s.ok && s.id === id && s.sent_at) { var ok = /^sent/.test(s.result || ''); say(ok ? '보냈어요 ✓ (' + rc + ')' : '보내지 못했어요: ' + (s.result || ''), !ok); go.disabled = false; return; }
-              if (Date.now() - t0 > 180000) { say('아직 안 갔어요. 맥미니가 켜져 있는지 확인해 주세요. 켜지면 하루 안에는 보내요.', true); go.disabled = false; return; }
+              if (s && s.ok && s.id === id && s.sent_at) { var ok = /^sent/.test(s.result || ''); smsToast(ok ? '보냈어요 ✓' : '보내지 못했어요: ' + (s.result || ''), !ok, ok ? 1000 : 5000); return; }
+              if (Date.now() - t0 > 180000) { smsToast('아직 안 갔어요. 맥미니가 켜져 있는지 확인해 주세요.', true, 5000); return; }
               poll();
             });
-          }, 5000);
+          }, 3000);
         })();
       });
     });
