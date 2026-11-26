@@ -410,7 +410,7 @@
       '#calPop .cta{display:flex;gap:6px;margin-top:8px}#calPop .cta input{min-width:0;font:inherit;font-size:15px;padding:9px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}' +
       '#calPop .cta #ctName{flex:0 0 28%}#calPop .cta #ctTel{flex:1}#calPop .cta button{flex:none;font:inherit;font-size:14px;font-weight:700;padding:9px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent)}' +
       '#calPop .rcv{font-size:13px;color:var(--fg);margin:8px 0 0}' +
-      '#smsSend{flex:none;white-space:nowrap;font:inherit;font-size:15px;line-height:1;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}';
+      '#smsSend:disabled{opacity:.4}#smsSend{flex:none;white-space:nowrap;font:inherit;font-size:15px;line-height:1;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}';
     document.head.appendChild(st);
   })();
   // 받는 사람 창: 목록(삭제) + 이름·번호 넣고 추가
@@ -449,7 +449,11 @@
     var row = document.getElementById('cloudRow'); if (!row) return;
     if (!smsBtn) {
       smsBtn = document.createElement('button'); smsBtn.id = 'smsSend'; smsBtn.type = 'button'; smsBtn.textContent = '✉'; smsBtn.setAttribute('aria-label', '문자 보내기'); smsBtn.title = '문자 보내기';
-      smsBtn.addEventListener('click', openArrival);
+      smsBtn.addEventListener('click', function () {   // 실수로 여러 번 누르지 않게 한 번 누르면 5초 동안 꺼 둠
+        if (smsBtn.disabled) return;
+        smsBtn.disabled = true; setTimeout(function () { smsBtn.disabled = false; }, 5000);
+        openArrival();
+      });
     }
     if (smsBtn.parentNode !== row || row.firstChild !== smsBtn) row.insertBefore(smsBtn, row.firstChild);
     smsBtn.hidden = !(smsAllowed() && on(read(), 'sms'));
