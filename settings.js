@@ -166,7 +166,7 @@
   var lockY = 0;
   function lockPage() { lockY = window.scrollY; document.body.style.cssText += ';position:fixed;top:' + (-lockY) + 'px;left:0;right:0;overflow:hidden'; }
   function unlockPage() { ['position', 'top', 'left', 'right', 'overflow'].forEach(function (k) { document.body.style[k] = ''; }); window.scrollTo(0, lockY); }
-  function close() { if (back) { back.remove(); back = null; unlockPage(); } }
+  function close() { if (back) { back.remove(); back = null; unlockPage(); refreshSmsBtn(); } }
   function open() {
     back = document.createElement('div'); back.id = 'setBack'; lockPage();
     // 설정 창은 바깥을 눌러도 닫히지 않고, '닫기' 버튼으로만 닫음(실수로 닫히는 것 방지)
@@ -225,8 +225,8 @@
     ['지난 기록 지우기', '누르면 지울 달을 고르는 창이 떠요. 이번 달과 앞으로의 달은 지우지 않고, 이 폰에 기록이 남아 있는 지난 달만 목록에 떠요(없으면 ‘지울 달 없음’). 이 폰에서 지워지고, 서버에도 지우려면 지운 뒤 ☁ 서버 저장을 눌러요. 저장 전에는 "저장 안 한 변경 되돌리기"로 복구할 수 있고, 저장하면 되돌릴 수 없어요. 기록이 없는 지난 달은 빈 달로 보여요.'],
     ['기기 이름', '이 기기를 부르는 이름이에요. 서버에 저장할 때 같이 올라가서, 다른 기기에서 "아이패드에서 5분 전에 저장했어요"처럼 누가 바꿨는지 보여줘요. 정하지 않으면 아이폰·아이패드·맥 등으로 자동으로 붙어요.'],
     ['캘린더 출근 연동', '내 출근일을 폰 캘린더에 "출근" 구독 캘린더로 보여줘요. 기본은 꺼져 있어요.<br>· 서버에 로그인한 상태에서 켜요.<br>· 켜면 구독 주소가 만들어져요. <b>구독 추가</b>를 누르면 폰 캘린더에 "출근" 캘린더가 새로 생겨요(읽기 전용).<br>· ☁ 서버 저장을 누를 때마다 출근 일정이 추가·삭제돼요. 폰이 가져오는 데 몇 분~몇 시간 걸릴 수 있어요.<br>· <b>주소 복사</b>는 다른 기기에서 구독할 때 써요. 주소를 아는 사람은 내 출근일을 볼 수 있으니 남에게 알리지 마세요. 새어 나갔다면 <b>새 주소</b>를 누르면 이전 주소는 못 써요(새 주소로 다시 구독).<br>· 알람 단축어 설정은 관리자에게 문의해 주세요.'],
-    ['근무 문자 받기', '이번 달 근무표를 아이폰 문자(iMessage)로 받아요. 기본은 꺼져 있어요.<br>· 켜고 받을 <b>아이폰 번호</b>를 적은 뒤 ☁ 서버 저장을 눌러요.<br>· 아이폰(iMessage)으로만 보내요. 일반 문자로는 가지 않아요.<br>· 지금은 설정만 저장돼요(문자 발송은 준비 중).'],
-    ['집 도착 시간 이미지', '오늘부터 4주(일요일 시작)의 집 도착 시간을 달력 이미지로 만들어요. <b>공유</b>를 누르면 메시지·카톡 등으로 보낼 수 있어요.<br>· 7:35 출근 + 근무 + 점심 1시간(4시간 이하 근무는 없음) + 운동 1시간으로 퇴근 시각을 잡고, 퇴근차 기준으로 집 도착 시간을 적어요.<br>· 약속 날은 ?시, 토·일·공휴일 근무는 출근으로 적어요.<br>· 이 폰에 있는 근무표로 그려요(☁ 서버 불러오기 뒤에 누르면 최신).'],
+    ['근무 문자 받기', '켜면 메인 화면 맨 아래 왼쪽에 <b>✉</b>(문자 보내기) 버튼이 생겨요. 기본은 꺼져 있어요.<br>· 스위치를 켠 뒤 이름 옆 <b>⚙</b> 를 누르면 받는 사람을 여러 명 넣고 뺄 수 있어요(이름 + 아이폰 번호).<br>· 아이폰(iMessage)으로만 보내요.<br>· 받는 사람 목록은 ☁ 서버 저장 때 같이 올라가요.'],
+    ['문자 보내기', '오늘부터 4주(일요일 시작)의 집 도착 시간을 달력 이미지로 만들어요. <b>공유</b>를 누르면 메시지·카톡 등으로 보낼 수 있어요.<br>· 7:35 출근 + 근무 + 점심 1시간(4시간 이하 근무는 없음) + 운동 1시간으로 퇴근 시각을 잡고, 퇴근차 기준으로 집 도착 시간을 적어요.<br>· 약속 날은 ?시, 토·일·공휴일 근무는 출근으로 적어요.<br>· 이 폰에 있는 근무표로 그려요(☁ 서버 불러오기 뒤에 누르면 최신).'],
     ['앱 업데이트', '새 버전이 있는지 확인해요. 갱신해도 근무 기록과 설정은 그대로 남아요.'],
     ['관리자', '사용자 관리와 월별 필수 근무시간을 입력하는 페이지예요. 관리자 비밀번호가 있어야 들어갈 수 있어요.']
   ];
@@ -388,24 +388,121 @@
     });
     return cv;
   }
-  // 미리 보기 창: 이미지 + 공유(아이폰 공유창: 메시지·카톡 등)
+  // ===== 근무 문자: 받는 사람 목록 · 메인 '✉ 문자 보내기' 버튼 (김동주 전용) =====
+  // 받는 사람은 설정값 smsList: [{n: 이름, t: '01012345678'}] (☁ 서버 저장 때 같이 올라감)
+  var SMS_MAX = 10;
+  function smsList(o) {
+    o = o || read();
+    if (Array.isArray(o.smsList)) return o.smsList;
+    return o.smsTo ? [{ n: '나', t: o.smsTo }] : [];   // 예전 한 명짜리 번호(smsTo)는 목록 첫 줄로
+  }
+  function saveSmsList(list) { var cur = read(); cur.smsList = list; delete cur.smsTo; write(cur); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  (function () {   // 받는 사람 창·문자 보내기 버튼 모양
+    var st = document.createElement('style');
+    st.textContent =
+      '#setBox .hq.gear{font-size:13px;margin-left:4px}#setBox .hq.gear:disabled{opacity:.35}' +
+      '#calPop .ctl{margin:8px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden}' +
+      '#calPop .ct{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--line);font-size:15px}#calPop .ct:first-child{border-top:0}' +
+      '#calPop .ct b{flex:none;min-width:56px}#calPop .ct span{flex:1;color:var(--muted);font-variant-numeric:tabular-nums}' +
+      '#calPop .ct button{font:inherit;font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:#c62828}' +
+      '#calPop .ct.none{color:var(--muted);justify-content:center}' +
+      '#calPop .cta{display:flex;gap:6px;margin-top:8px}#calPop .cta input{min-width:0;font:inherit;font-size:15px;padding:9px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}' +
+      '#calPop .cta #ctName{flex:0 0 28%}#calPop .cta #ctTel{flex:1}#calPop .cta button{flex:none;font:inherit;font-size:14px;font-weight:700;padding:9px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent)}' +
+      '#calPop .rcv{font-size:13px;color:var(--fg);margin:8px 0 0}' +
+      '#smsSend{flex:none;white-space:nowrap;font:inherit;font-size:15px;line-height:1;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}';
+    document.head.appendChild(st);
+  })();
+  // 받는 사람 창: 목록(삭제) + 이름·번호 넣고 추가
+  function openContacts() {
+    var old = document.getElementById('calPop'); if (old) old.remove();
+    var e = document.createElement('div'); e.id = 'calPop';
+    function draw() {
+      var list = smsList();
+      e.innerHTML = '<div class="cbox"><h3>받는 사람</h3>' +
+        '<p style="color:var(--muted);font-size:12px">메인 화면의 ✉ 를 누르면 이 사람들에게 집 도착 시간 이미지를 보내요. 아이폰(iMessage) 번호만 돼요.</p>' +
+        '<div class="ctl">' + (list.length ? list.map(function (c, i) { return '<div class="ct"><b>' + esc(c.n) + '</b><span>' + telFmt(c.t) + '</span><button type="button" data-del="' + i + '">삭제</button></div>'; }).join('') : '<div class="ct none">아직 없어요</div>') + '</div>' +
+        (list.length < SMS_MAX ? '<div class="cta"><input id="ctName" placeholder="이름" maxlength="8"><input id="ctTel" type="tel" inputmode="numeric" placeholder="010-0000-0000"><button type="button" id="ctAdd">추가</button></div>' : '<p style="font-size:12px;color:var(--muted)">최대 ' + SMS_MAX + '명까지예요.</p>') +
+        '<p id="ctErr" style="color:#c62828;font-size:13px;min-height:1em"></p>' +
+        '<p style="color:var(--muted);font-size:12px">바꾼 뒤 ☁ 서버 저장을 누르면 다른 기기에도 반영돼요.</p>' +
+        '<div class="cbtn"><button type="button" id="ctDone" class="pri">완료</button></div></div>';
+      e.querySelector('#ctDone').addEventListener('click', function () { e.remove(); if (back) build(); });
+      Array.prototype.forEach.call(e.querySelectorAll('[data-del]'), function (b) {
+        b.addEventListener('click', function () { var l = smsList().slice(); l.splice(+b.getAttribute('data-del'), 1); saveSmsList(l); draw(); });
+      });
+      var add = e.querySelector('#ctAdd');
+      if (add) add.addEventListener('click', function () {
+        var n = e.querySelector('#ctName').value.trim(), t = e.querySelector('#ctTel').value.replace(/\D/g, ''), err = e.querySelector('#ctErr');
+        if (!n) { err.textContent = '이름을 적어 주세요.'; return; }
+        if (!/^01[0-9]{8,9}$/.test(t)) { err.textContent = '휴대폰 번호를 확인해 주세요.'; return; }
+        var l = smsList().slice();
+        if (l.some(function (c) { return c.t === t; })) { err.textContent = '이미 있는 번호예요.'; return; }
+        l.push({ n: n, t: t }); saveSmsList(l); draw();
+      });
+    }
+    draw();
+    document.body.appendChild(e);
+  }
+  // 메인 맨 아래 줄 맨 왼쪽: ✉ 문자 보내기 (근무 문자 받기를 켠 김동주 계정에서만 보임)
+  var smsBtn = null;
+  function refreshSmsBtn() {
+    var row = document.getElementById('cloudRow'); if (!row) return;
+    if (!smsBtn) {
+      smsBtn = document.createElement('button'); smsBtn.id = 'smsSend'; smsBtn.type = 'button'; smsBtn.textContent = '✉'; smsBtn.setAttribute('aria-label', '문자 보내기'); smsBtn.title = '문자 보내기';
+      smsBtn.addEventListener('click', openArrival);
+    }
+    if (smsBtn.parentNode !== row || row.firstChild !== smsBtn) row.insertBefore(smsBtn, row.firstChild);
+    smsBtn.hidden = !(smsAllowed() && on(read(), 'sms'));
+  }
+  setTimeout(refreshSmsBtn, 0);
+  window.addEventListener('settingschanged', refreshSmsBtn);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') refreshSmsBtn(); });
+  // 미리 보기 창: 이미지 + 받는 사람 + 보내기
+  // 보내기 → 서버에 '보내줘' 요청(이미지 + 받는 사람) → 맥미니가 1분 안에 iMessage로 보냄 → 결과를 여기서 보여줌
+  var SMS_ERR = { bad_login: '이름·PIN을 확인해 주세요.', locked: '로그인이 잠시 잠겼어요. 10분 뒤에 해 주세요.', too_soon: '방금 보냈어요. 잠시 뒤에 다시 눌러 주세요.',
+    bad_to: '받는 사람을 확인해 주세요.', bad_image: '이미지를 만들지 못했어요.', network: '연결을 확인해 주세요.' };
+  // 맥미니(worklog_sms_listen.py)가 듣고 있는 실시간 채널에 신호만 보냄. 내용은 없음(요청은 이름+PIN으로만 읽힘)
+  function smsPing() {
+    try {
+      fetch('https://iqzswnpfxdjsnxlvisxf.supabase.co/realtime/v1/api/broadcast', {
+        method: 'POST', headers: { apikey: 'sb_publishable_xL6Ih_CqeQ0PzfTJvJxMew_BtSMd68T', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: [{ topic: 'worklog-sms', event: 'new', payload: {} }] })
+      }).catch(function () {});
+    } catch (x) {}
+  }
   function openArrival() {
     var old = document.getElementById('calPop'); if (old) old.remove();
-    var cv = drawArrival(), e = document.createElement('div'), file = null;
+    var cv = drawArrival(), e = document.createElement('div'), list = smsList(), img = cv.toDataURL('image/png'), timer = null;
     e.id = 'calPop';   // 캘린더 안내창과 같은 모양(CSS)을 씀
-    e.innerHTML = '<div class="cbox"><h3>집 도착 시간</h3><img id="arrImg" alt="집 도착 시간 이미지" style="width:100%;border-radius:8px;border:1px solid var(--line)">' +
-      '<p id="arrMsg" style="color:var(--muted);font-size:12px">공유를 누르면 메시지·카톡 등으로 보낼 수 있어요.</p>' +
-      '<div class="cbtn"><button type="button" id="arrNo">닫기</button><button type="button" id="arrGo" class="pri" disabled>공유</button></div></div>';
+    var rc = list.map(function (c) { return esc(c.n); }).join(', ');
+    e.innerHTML = '<div class="cbox"><h3>문자 보내기</h3><img id="arrImg" alt="집 도착 시간 이미지" style="width:100%;border-radius:8px;border:1px solid var(--line)">' +
+      '<p class="rcv"><b>받는 사람</b> ' + (rc || '없음 (⚙ 설정 → 근무 문자 받기 ⚙ 에서 추가)') + '</p>' +
+      '<p id="arrMsg" style="color:var(--muted);font-size:12px">보내기를 누르면 맥미니가 바로 아이폰 문자(iMessage)로 보내요.</p>' +
+      '<div class="cbtn"><button type="button" id="arrNo">닫기</button><button type="button" id="arrGo" class="pri"' + (list.length ? '' : ' disabled') + '>보내기</button></div></div>';
     document.body.appendChild(e);
-    document.getElementById('arrImg').src = cv.toDataURL('image/png');
-    document.getElementById('arrNo').addEventListener('click', function () { e.remove(); });
+    document.getElementById('arrImg').src = img;
     var go = document.getElementById('arrGo'), msg = document.getElementById('arrMsg');
-    cv.toBlob(function (b) {   // 공유는 버튼을 누른 순간 바로 불러야 해서 파일을 미리 만들어 둠
-      try { file = new File([b], '집도착시간.png', { type: 'image/png' }); } catch (x) { file = null; }
-      if (file && navigator.canShare && navigator.canShare({ files: [file] })) go.disabled = false;
-      else msg.textContent = '이 기기는 공유를 지원하지 않아요. 이미지를 길게 눌러 저장해 주세요.';
-    }, 'image/png');
-    go.addEventListener('click', function () { navigator.share({ files: [file] }).catch(function () {}); });
+    function say(t, bad) { msg.textContent = t; msg.style.color = bad ? '#c62828' : 'var(--muted)'; }
+    document.getElementById('arrNo').addEventListener('click', function () { clearTimeout(timer); e.remove(); });
+    go.addEventListener('click', function () {
+      var lg = cloudLogin(); if (!lg) { say('먼저 ☁ 서버 저장/불러오기에서 로그인해 주세요.', true); return; }
+      go.disabled = true; say('보내는 중…');
+      calRpc('app_sms_request', { p_name: lg.name, p_pin: lg.pin, p_to: list, p_image: img }).then(function (r) {
+        if (!r || !r.ok) { go.disabled = false; say('요청하지 못했어요. ' + (SMS_ERR[r && r.error] || '서버에 문자 기능이 아직 준비되지 않았을 수 있어요.'), true); return; }
+        var id = r.id, t0 = Date.now();
+        smsPing();   // 맥미니에 '새 요청' 실시간 신호(놓쳐도 맥미니가 5분마다 직접 확인)
+        say('맥미니에 보냈어요. 문자가 가기를 기다리는 중…');
+        (function poll() {   // 5초마다 결과 확인, 3분까지
+          timer = setTimeout(function () {
+            calRpc('app_sms_status', { p_name: lg.name, p_pin: lg.pin }).then(function (s) {
+              if (s && s.ok && s.id === id && s.sent_at) { var ok = /^sent/.test(s.result || ''); say(ok ? '보냈어요 ✓ (' + rc + ')' : '보내지 못했어요: ' + (s.result || ''), !ok); go.disabled = false; return; }
+              if (Date.now() - t0 > 180000) { say('아직 안 갔어요. 맥미니가 켜져 있는지 확인해 주세요. 켜지면 하루 안에는 보내요.', true); go.disabled = false; return; }
+              poll();
+            });
+          }, 5000);
+        })();
+      });
+    });
   }
   function swRow(name, k, on_) { return '<div class="it"><div class="t"><b>' + name + '</b>' + hq(name) + '</div><button type="button" class="sw' + (on_ ? ' on' : '') + '" data-k="' + k + '" aria-label="' + name + '"></button></div>'; }
   function build() {
@@ -430,9 +527,11 @@
     h += swRow('캘린더 출근 연동', 'cal', on(o, 'cal'));
     if (on(o, 'cal')) { h += calUrlHtml(); calLoadTok(); }
     if (smsAllowed()) {
-      h += '<div class="it"><div class="t"><b>집 도착 시간 이미지</b>' + hq('집 도착 시간 이미지') + '</div><button type="button" class="mini" id="arrBtn">만들기</button></div>';
-      h += swRow('근무 문자 받기', 'sms', on(o, 'sms'));
-      if (on(o, 'sms')) h += '<div class="it"><div class="t"><b>받을 아이폰 번호</b><small class="m" id="smsMsg">' + (o.smsTo ? '저장됨 · ☁ 서버 저장 필요' : '번호를 적어 주세요') + '</small></div><input type="tel" class="tel" id="smsTo" inputmode="numeric" placeholder="010-0000-0000" value="' + telFmt(o.smsTo) + '"></div>';
+      var nC = smsList(o).length;   // 근무 문자 받기: 이름 옆 ⚙ 를 누르면 받는 사람 목록 창
+      var smsOn = on(o, 'sms');   // ⚙ 는 스위치를 켰을 때만 누를 수 있음
+      h += '<div class="it"><div class="t"><b>근무 문자 받기</b>' + hq('근무 문자 받기') + '<button type="button" class="hq gear" id="smsGear" aria-label="받는 사람 설정"' + (smsOn ? '' : ' disabled') + '>⚙</button>' +
+        '<small class="m">' + (!smsOn ? '켜면 ⚙ 에서 받는 사람을 넣어요' : nC ? '받는 사람 ' + nC + '명' : '받는 사람 없음 · ⚙ 에서 추가') + '</small></div>' +
+        '<button type="button" class="sw' + (on(o, 'sms') ? ' on' : '') + '" data-k="sms" aria-label="근무 문자 받기"></button></div>';
     }
     h += '<div class="it"><div class="t"><b>지난 기록 지우기</b>' + hq('지난 기록 지우기') + '</div><button type="button" class="mini" id="purgeOpen"' + (pastMonths().length ? '' : ' disabled') + '>' + (pastMonths().length ? '달 선택' : '지울 달 없음') + '</button></div>' +
       '<div class="it"><div class="t"><b>기기 이름</b>' + hq('기기 이름') + '<small class="m">' + devNameS() + '</small></div><button type="button" class="mini" id="devBtn">변경</button></div>' +
@@ -471,14 +570,7 @@
       var lg = cloudLogin(); if (!lg || !confirm('주소를 새로 만들면 지금 구독 중인 캘린더는 더 이상 갱신되지 않아요. 새 주소로 다시 구독해야 해요. 계속할까요?')) return;
       calRpc('app_cal_enable', { p_name: lg.name, p_pin: lg.pin, p_rotate: true }).then(function (r) { if (r && r.ok) { calTok = r.token; build(); } else alert('새로 만들지 못했어요.'); });
     });
-    var ab = document.getElementById('arrBtn'); if (ab) ab.addEventListener('click', openArrival);
-    var st_ = document.getElementById('smsTo');
-    if (st_) st_.addEventListener('change', function () {
-      var d = st_.value.replace(/\D/g, ''), m = document.getElementById('smsMsg'), cur = read();
-      if (d && !/^01[0-9]{8,9}$/.test(d)) { if (m) m.textContent = '휴대폰 번호를 확인해 주세요'; return; }
-      if (d) cur.smsTo = d; else delete cur.smsTo; write(cur); st_.value = telFmt(d);
-      if (m) m.textContent = d ? '저장됨 · ☁ 서버 저장 필요' : '번호를 적어 주세요';
-    });
+    var sg = document.getElementById('smsGear'); if (sg) sg.addEventListener('click', openContacts);
     document.getElementById('admBtn').addEventListener('click', function () { location.href = 'admin.html'; });   // 같은 창에서 열고, 관리자 페이지의 '← 앱으로'로 돌아옴
     Array.prototype.forEach.call(back.querySelectorAll('.sw[data-k]'), function (b) {
       b.addEventListener('click', function () {
