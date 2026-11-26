@@ -10,7 +10,7 @@
 
   function read() { try { var o = JSON.parse(localStorage.getItem(KEY)); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
   function write(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
-  function on(o, k) { return (k === 'ex' || k === 'cal') ? o[k] === true : o[k] !== false; }   // 운동·캘린더 연동은 기본 꺼짐(켜야 true), 나머지는 기본 켜짐
+  function on(o, k) { return (k === 'ex' || k === 'cal' || k === 'sms') ? o[k] === true : o[k] !== false; }   // 운동·캘린더 연동·근무 문자는 기본 꺼짐(켜야 true), 나머지는 기본 켜짐
 
   var css = document.createElement('style');
   css.textContent =
@@ -22,6 +22,7 @@
     '#setBox .it{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}' +
     '#setBox .it .t{flex:1}#setBox .it b{font-size:16px}#setBox .it small{display:block;color:var(--muted);font-size:12px;line-height:1.4;margin-top:2px}' +
     '#setBox .it.dis{opacity:.4}' +
+    '#setBox .it input.tel{flex:none;width:150px;font:inherit;font-size:15px;padding:8px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}' +
     '#setBox .it select.exn{flex:none;width:92px;font:inherit;font-size:15px;padding:8px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}' +
     '#setBox .sw{position:relative;width:50px;height:30px;flex:none;border-radius:15px;border:0;background:var(--line);padding:0}' +
     '#setBox .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}' +
@@ -220,6 +221,8 @@
     ['지난 기록 지우기', '누르면 지울 달을 고르는 창이 떠요. 이번 달과 앞으로의 달은 지우지 않고, 이 폰에 기록이 남아 있는 지난 달만 목록에 떠요(없으면 ‘지울 달 없음’). 이 폰에서 지워지고, 서버에도 지우려면 지운 뒤 ☁ 서버 저장을 눌러요. 저장 전에는 "저장 안 한 변경 되돌리기"로 복구할 수 있고, 저장하면 되돌릴 수 없어요. 기록이 없는 지난 달은 빈 달로 보여요.'],
     ['기기 이름', '이 기기를 부르는 이름이에요. 서버에 저장할 때 같이 올라가서, 다른 기기에서 "아이패드에서 5분 전에 저장했어요"처럼 누가 바꿨는지 보여줘요. 정하지 않으면 아이폰·아이패드·맥 등으로 자동으로 붙어요.'],
     ['캘린더 출근 연동', '내 출근일을 폰 캘린더에 "출근" 구독 캘린더로 보여줘요. 기본은 꺼져 있어요.<br>· 서버에 로그인한 상태에서 켜요.<br>· 켜면 구독 주소가 만들어져요. <b>구독 추가</b>를 누르면 폰 캘린더에 "출근" 캘린더가 새로 생겨요(읽기 전용).<br>· ☁ 서버 저장을 누를 때마다 출근 일정이 추가·삭제돼요. 폰이 가져오는 데 몇 분~몇 시간 걸릴 수 있어요.<br>· <b>주소 복사</b>는 다른 기기에서 구독할 때 써요. 주소를 아는 사람은 내 출근일을 볼 수 있으니 남에게 알리지 마세요. 새어 나갔다면 <b>새 주소</b>를 누르면 이전 주소는 못 써요(새 주소로 다시 구독).<br>· 알람 단축어 설정은 관리자에게 문의해 주세요.'],
+    ['근무 문자 받기', '이번 달 근무표를 아이폰 문자(iMessage)로 받아요. 기본은 꺼져 있어요.<br>· 켜고 받을 <b>아이폰 번호</b>를 적은 뒤 ☁ 서버 저장을 눌러요.<br>· 아이폰(iMessage)으로만 보내요. 일반 문자로는 가지 않아요.<br>· 지금은 설정만 저장돼요(문자 발송은 준비 중).'],
+    ['집 도착 시간 이미지', '오늘부터 4주(일요일 시작)의 집 도착 시간을 달력 이미지로 만들어요. <b>공유</b>를 누르면 메시지·카톡 등으로 보낼 수 있어요.<br>· 7:35 출근 + 근무 + 점심 1시간(4시간 이하 근무는 없음) + 운동 1시간으로 퇴근 시각을 잡고, 퇴근차 기준으로 집 도착 시간을 적어요.<br>· 약속 날은 ?시, 토·일·공휴일 근무는 출근으로 적어요.<br>· 이 폰에 있는 근무표로 그려요(☁ 서버 불러오기 뒤에 누르면 최신).'],
     ['앱 업데이트', '새 버전이 있는지 확인해요. 갱신해도 근무 기록과 설정은 그대로 남아요.'],
     ['관리자', '사용자 관리와 월별 필수 근무시간을 입력하는 페이지예요. 관리자 비밀번호가 있어야 들어갈 수 있어요.']
   ];
@@ -284,6 +287,122 @@
     var lg = cloudLogin(); if (calAsked || calTok || !lg) return; calAsked = true;
     calRpc('app_cal_enable', { p_name: lg.name, p_pin: lg.pin, p_rotate: false }).then(function (r) { if (r && r.ok) { calTok = r.token; if (back) build(); } });
   }
+  // 근무 문자: 지금은 이 이름으로 로그인한 계정에만 보임(다른 계정은 기능 없음)
+  var SMS_USERS = ['김동주'];
+  function smsAllowed() { var lg = cloudLogin(); return !!lg && SMS_USERS.indexOf(String(lg.name).trim()) >= 0; }
+  function telFmt(v) { var d = String(v || '').replace(/\D/g, ''); return d.length === 11 ? d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7) : d; }
+  // ===== 집 도착 시간 이미지 (김동주 전용) =====
+  // 맥미니의 scripts/worklog_image.py 와 같은 규칙·모양. 규칙을 바꾸면 두 곳 모두 고친다.
+  var ARR = {
+    start: 7 * 60 + 35,   // 출근 7:35
+    lunch: 60,            // 점심 1시간
+    noLunchMax: 4 * 60,   // 4시간 이하 근무는 점심 없음
+    ex: 60,               // 운동 있는 날 +1시간
+    weeks: 4,             // 이번 주(일요일 시작) 포함 4주
+    // 퇴근 시각 부터, 까지(포함) -> 집 도착
+    table: [['10:26', '11:55', '2시'], ['11:56', '12:55', '3시'], ['12:56', '14:25', '5시'], ['14:26', '15:55', '6시'],
+            ['16:15', '17:15', '8시'], ['17:16', '18:15', '9시'], ['18:16', '19:15', '9시'], ['19:16', '20:15', '10시'],
+            ['20:16', '21:15', '11시'], ['21:16', '23:59', '12시']],
+    unknown: '?시',       // 약속 있는 날
+    holiday: '출근'       // 토·일·공휴일 근무
+  };
+  function arrMin(s) { var p = s.split(':'); return +p[0] * 60 + +p[1]; }
+  function workMin(code) { var m = /^(\d+)(?::(\d{2}))?$/.exec(String(code)); return m ? +m[1] * 60 + +(m[2] || 0) : null; }
+  function clock12(min) { min %= 1440; var h = Math.floor(min / 60); return (h % 12 || 12) + ':' + ('0' + (min % 60)).slice(-2); }
+  // 근무값 -> {k: 종류, t: 큰 글자}. 입력 없음이면 null
+  function arrCell(code, ex, dine, hol) {
+    if (code === 'edu') return { k: 'edu', t: '교육' };
+    if (code === 'leave') return { k: 'leave', t: '휴가' };
+    if (code === 'off') return { k: 'off', t: '휴무' };
+    var w = workMin(code); if (w === null) return null;
+    if (hol) return { k: 'work', t: ARR.holiday };
+    if (dine) return { k: 'work', t: ARR.unknown };
+    var end = ARR.start + w + (w > ARR.noLunchMax ? ARR.lunch : 0) + (ex ? ARR.ex : 0);
+    for (var i = 0; i < ARR.table.length; i++) { var r = ARR.table[i]; if (arrMin(r[0]) <= end && end <= arrMin(r[1])) return { k: 'work', t: r[2] }; }
+    return { k: 'early', t: clock12(end) };   // 규칙 없는 시각: 퇴근 시각을 회색으로
+  }
+  var ARR_KIND = { work: ['#e8efff', '#1f5eff'], edu: ['#e6f6ec', '#1a8a4a'], leave: ['#fff1e0', '#d9730d'], off: ['#f2f2f7', '#8a8a8e'], early: ['#f2f2f7', '#8a8a8e'] };
+  function hsl(h, s, l, a) {   // 흰 바탕에 a 만큼 겹친 색
+    var f = function (n) { var k = (n + h / 30) % 12, v = l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)); return Math.round((v * a + (1 - a)) * 255); };
+    return 'rgb(' + f(0) + ',' + f(8) + ',' + f(4) + ')';
+  }
+  // 앱 달력처럼 집 도착이 이를수록 초록, 늦을수록 빨강. 약속(?시)·휴일 출근은 12시와 같은 색
+  function arrColors(t) {
+    var m = /^(\d+)시$/.exec(t === ARR.unknown || t === ARR.holiday ? '12시' : t); if (!m) return null;
+    var x = Math.min(Math.max((+m[1] + 12 - 14) / 10, 0), 1), h = 150 - 150 * x;
+    return [hsl(h, .65, .5, .3), hsl(h, .65, .32, 1)];
+  }
+  function drawArrival() {
+    var months = {}; try { months = JSON.parse(localStorage.getItem('plan-inputs-v4')) || {}; } catch (e) {}
+    var hol = window.__HOL || {};
+    function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+    function get(f, d) { var k = iso(d), mo = months[k.slice(0, 7)] || {}; return (mo[f] || {})[k]; }
+    function add(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+    var now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate()), first = add(today, -today.getDay());
+    // 줄: 한 주 안에서 달이 바뀌면 두 줄로 나누고 새 달 줄 위에 구분선
+    var rows = [];
+    for (var w = 0; w < ARR.weeks; w++) {
+      var wk = []; for (var c = 0; c < 7; c++) { var d = add(first, 7 * w + c); wk.push(d >= today ? d : null); }
+      var nw = -1; wk.forEach(function (d, c) { if (nw < 0 && d && d.getDate() === 1 && d > today) nw = c; });
+      if (nw < 0) { rows.push([wk, false]); continue; }
+      var before = wk.map(function (d, c) { return c < nw ? d : null; }), after = wk.map(function (d, c) { return c >= nw ? d : null; });
+      if (before.some(Boolean)) rows.push([before, false]);
+      rows.push([after, true]);
+    }
+    var W = 1080, PAD = 30, TOP = 140, HEAD = 64, CH = 172, CW = (W - PAD * 2) / 7, H = TOP + HEAD + CH * rows.length + 30;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var x = cv.getContext('2d'), FF = '-apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+    function font(px, b) { x.font = (b ? '700 ' : '400 ') + px + 'px ' + FF; }
+    function text(t, px, b, color, tx, ty, align, base) { font(px, b); x.fillStyle = color; x.textAlign = align || 'left'; x.textBaseline = base || 'top'; x.fillText(t, tx, ty); }
+    function rrect(x0, y0, x1, y1, r, fill, stroke, lw) {
+      x.beginPath(); x.moveTo(x0 + r, y0); x.arcTo(x1, y0, x1, y1, r); x.arcTo(x1, y1, x0, y1, r); x.arcTo(x0, y1, x0, y0, r); x.arcTo(x0, y0, x1, y0, r); x.closePath();
+      if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = lw; x.stroke(); }
+    }
+    function line(x0, y0, x1, y1, color, lw) { x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.strokeStyle = color; x.lineWidth = lw; x.stroke(); }
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+    text('집 도착 시간', 60, true, '#1d1d1f', PAD + 6, 44);
+    '일월화수목금토'.split('').forEach(function (n, i) { text(n, 32, true, i === 0 ? '#e5484d' : i === 6 ? '#1f5eff' : '#8a8a8e', PAD + CW * (i + .5), TOP + 14, 'center'); });
+    line(PAD, TOP + HEAD, W - PAD, TOP + HEAD, '#e5e5ea', 2);
+    rows.forEach(function (row, r) {
+      var week = row[0], divider = row[1], y0 = TOP + HEAD + CH * r, fc = week.findIndex(Boolean);
+      var monthLeft = (r === 0 || divider) && fc > 0;   // 월 표시: 비어 있는 일요일 칸에 크게
+      if (monthLeft) text((week[fc].getMonth() + 1) + '월', 48, true, '#1d1d1f', PAD + CW * .5, y0 + CH / 2, 'center', 'middle');
+      week.forEach(function (d, c) {
+        if (!d) return;
+        var x0 = PAD + CW * c, k = iso(d), dow = d.getDay(), isHol = dow === 0 || dow === 6 || !!hol[k];
+        var cell = arrCell(get('d', d) || '', get('x', d) === true, get('x', d) === 'dine', isHol);
+        if (cell) { var col = arrColors(cell.t) || ARR_KIND[cell.k]; rrect(x0 + 6, y0 + 8, x0 + CW - 6, y0 + CH - 8, 18, col[0]); }
+        if (+d === +today) rrect(x0 + 4, y0 + 6, x0 + CW - 4, y0 + CH - 6, 20, null, '#1f5eff', 5);
+        var label = (c === fc && (r === 0 || divider) && !monthLeft) ? (d.getMonth() + 1) + '/' + d.getDate() : String(d.getDate());
+        text(label, 30, true, (dow === 0 || hol[k]) ? '#e5484d' : dow === 6 ? '#1f5eff' : '#1d1d1f', x0 + 18, y0 + 16);
+        if (cell) text(cell.t, cell.t.length <= 4 ? 46 : 42, true, col[1], x0 + CW / 2, y0 + 72, 'center');
+        var note = get('sc', d);
+        if (typeof note === 'string' && note) text(note.length <= 5 ? note : note.slice(0, 4) + '…', 22, false, '#8a8a8e', x0 + CW / 2, y0 + CH - 38, 'center');
+      });
+      line(PAD, y0 + CH, W - PAD, y0 + CH, '#e5e5ea', 1);
+      if (divider && r > 0) line(PAD, y0, W - PAD, y0, '#1d1d1f', 4);   // 달 구분선
+    });
+    return cv;
+  }
+  // 미리 보기 창: 이미지 + 공유(아이폰 공유창: 메시지·카톡 등)
+  function openArrival() {
+    var old = document.getElementById('calPop'); if (old) old.remove();
+    var cv = drawArrival(), e = document.createElement('div'), file = null;
+    e.id = 'calPop';   // 캘린더 안내창과 같은 모양(CSS)을 씀
+    e.innerHTML = '<div class="cbox"><h3>집 도착 시간</h3><img id="arrImg" alt="집 도착 시간 이미지" style="width:100%;border-radius:8px;border:1px solid var(--line)">' +
+      '<p id="arrMsg" style="color:var(--muted);font-size:12px">공유를 누르면 메시지·카톡 등으로 보낼 수 있어요.</p>' +
+      '<div class="cbtn"><button type="button" id="arrNo">닫기</button><button type="button" id="arrGo" class="pri" disabled>공유</button></div></div>';
+    document.body.appendChild(e);
+    document.getElementById('arrImg').src = cv.toDataURL('image/png');
+    document.getElementById('arrNo').addEventListener('click', function () { e.remove(); });
+    var go = document.getElementById('arrGo'), msg = document.getElementById('arrMsg');
+    cv.toBlob(function (b) {   // 공유는 버튼을 누른 순간 바로 불러야 해서 파일을 미리 만들어 둠
+      try { file = new File([b], '집도착시간.png', { type: 'image/png' }); } catch (x) { file = null; }
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) go.disabled = false;
+      else msg.textContent = '이 기기는 공유를 지원하지 않아요. 이미지를 길게 눌러 저장해 주세요.';
+    }, 'image/png');
+    go.addEventListener('click', function () { navigator.share({ files: [file] }).catch(function () {}); });
+  }
   function swRow(name, k, on_) { return '<div class="it"><div class="t"><b>' + name + '</b>' + hq(name) + '</div><button type="button" class="sw' + (on_ ? ' on' : '') + '" data-k="' + k + '" aria-label="' + name + '"></button></div>'; }
   function build() {
     var bx0 = document.getElementById('setBox'), prevTop = bx0 ? bx0.scrollTop : 0;
@@ -306,6 +425,11 @@
     }
     h += swRow('캘린더 출근 연동', 'cal', on(o, 'cal'));
     if (on(o, 'cal')) { h += calUrlHtml(); calLoadTok(); }
+    if (smsAllowed()) {
+      h += '<div class="it"><div class="t"><b>집 도착 시간 이미지</b>' + hq('집 도착 시간 이미지') + '</div><button type="button" class="mini" id="arrBtn">만들기</button></div>';
+      h += swRow('근무 문자 받기', 'sms', on(o, 'sms'));
+      if (on(o, 'sms')) h += '<div class="it"><div class="t"><b>받을 아이폰 번호</b><small class="m" id="smsMsg">' + (o.smsTo ? '저장됨 · ☁ 서버 저장 필요' : '번호를 적어 주세요') + '</small></div><input type="tel" class="tel" id="smsTo" inputmode="numeric" placeholder="010-0000-0000" value="' + telFmt(o.smsTo) + '"></div>';
+    }
     h += '<div class="it"><div class="t"><b>지난 기록 지우기</b>' + hq('지난 기록 지우기') + '</div><button type="button" class="mini" id="purgeOpen"' + (pastMonths().length ? '' : ' disabled') + '>' + (pastMonths().length ? '달 선택' : '지울 달 없음') + '</button></div>' +
       '<div class="it"><div class="t"><b>기기 이름</b>' + hq('기기 이름') + '<small class="m">' + devNameS() + '</small></div><button type="button" class="mini" id="devBtn">변경</button></div>' +
       '<div class="it"><div class="t"><b>앱 업데이트</b>' + hq('앱 업데이트') + '<small class="m" id="updMsg">현재 ' + curVer() + '</small></div><button type="button" class="mini" id="updBtn">확인</button></div>' +
@@ -343,12 +467,20 @@
       var lg = cloudLogin(); if (!lg || !confirm('주소를 새로 만들면 지금 구독 중인 캘린더는 더 이상 갱신되지 않아요. 새 주소로 다시 구독해야 해요. 계속할까요?')) return;
       calRpc('app_cal_enable', { p_name: lg.name, p_pin: lg.pin, p_rotate: true }).then(function (r) { if (r && r.ok) { calTok = r.token; build(); } else alert('새로 만들지 못했어요.'); });
     });
+    var ab = document.getElementById('arrBtn'); if (ab) ab.addEventListener('click', openArrival);
+    var st_ = document.getElementById('smsTo');
+    if (st_) st_.addEventListener('change', function () {
+      var d = st_.value.replace(/\D/g, ''), m = document.getElementById('smsMsg'), cur = read();
+      if (d && !/^01[0-9]{8,9}$/.test(d)) { if (m) m.textContent = '휴대폰 번호를 확인해 주세요'; return; }
+      if (d) cur.smsTo = d; else delete cur.smsTo; write(cur); st_.value = telFmt(d);
+      if (m) m.textContent = d ? '저장됨 · ☁ 서버 저장 필요' : '번호를 적어 주세요';
+    });
     document.getElementById('admBtn').addEventListener('click', function () { location.href = 'admin.html'; });   // 같은 창에서 열고, 관리자 페이지의 '← 앱으로'로 돌아옴
     Array.prototype.forEach.call(back.querySelectorAll('.sw[data-k]'), function (b) {
       b.addEventListener('click', function () {
         var cur = read(), k = b.getAttribute('data-k');
         if (k === 'cal') { if (on(cur, k)) calOff(); else confirmCal(); return; }   // 켤 때는 안내창을 먼저 보여줌
-        if (on(cur, k)) cur[k] = false; else if (k === 'ex') cur[k] = true; else delete cur[k];
+        if (on(cur, k)) cur[k] = false; else if (k === 'ex' || k === 'sms') cur[k] = true; else delete cur[k];
         write(cur);
         applyNow();
       });
