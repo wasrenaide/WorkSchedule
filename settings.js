@@ -396,13 +396,15 @@
     if (Array.isArray(o.smsList)) return o.smsList;
     return o.smsTo ? [{ n: '나', t: o.smsTo }] : [];   // 예전 한 명짜리 번호(smsTo)는 목록 첫 줄로
   }
+  // ? 버튼과 같은 색·굵기로 보이게 그린 톱니(글자 ⚙ 는 아이폰에서 컬러 이모지로 나와 혼자 튐)
+  var GEAR_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M19.1 9.3L21.8 10.0L21.8 14.0L19.1 14.7L18.9 15.1L20.3 17.5L17.5 20.3L15.1 18.9L14.7 19.1L14.0 21.8L10.0 21.8L9.3 19.1L8.9 18.9L6.5 20.3L3.7 17.5L5.1 15.1L4.9 14.7L2.2 14.0L2.2 10.0L4.9 9.3L5.1 8.9L3.7 6.5L6.5 3.7L8.9 5.1L9.3 4.9L10.0 2.2L14.0 2.2L14.7 4.9L15.1 5.1L17.5 3.7L20.3 6.5L18.9 8.9Z"/><circle cx="12" cy="12" r="3"/></svg>';
   function smsActive(o) { return smsList(o).filter(function (c) { return !c.off; }).map(function (c) { return { n: c.n, t: c.t }; }); }   // 켜 둔 사람만
   function saveSmsList(list) { var cur = read(); cur.smsList = list; delete cur.smsTo; write(cur); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   (function () {   // 받는 사람 창·문자 보내기 버튼 모양
     var st = document.createElement('style');
     st.textContent =
-      '#setBox .hq.gear{font-size:13px;margin-left:4px}#setBox .hq.gear:disabled{opacity:.35}' +
+      '#setBox .hq.gear{margin-left:4px;display:inline-flex;align-items:center;justify-content:center}#setBox .hq.gear svg{width:13px;height:13px;display:block}#setBox .hq.gear:disabled{opacity:.35}' +
       '#calPop .ctl{margin:8px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden}' +
       '#calPop .ct{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--line);font-size:15px}#calPop .ct:first-child{border-top:0}' +
       '#calPop .ct b{flex:none;min-width:56px}#calPop .ct span{flex:1;color:var(--muted);font-variant-numeric:tabular-nums}' +
@@ -570,7 +572,7 @@
     if (smsAllowed()) {
       var nC = smsActive(o).length, nAll = smsList(o).length;   // 근무 문자 받기: 이름 옆 ⚙ 를 누르면 받는 사람 목록 창
       var smsOn = on(o, 'sms');   // ⚙ 는 스위치를 켰을 때만 누를 수 있음
-      h += '<div class="it"><div class="t"><b>근무 문자 받기</b>' + hq('근무 문자 받기') + '<button type="button" class="hq gear" id="smsGear" aria-label="받는 사람 설정"' + (smsOn ? '' : ' disabled') + '>⚙</button>' +
+      h += '<div class="it"><div class="t"><b>근무 문자 받기</b>' + hq('근무 문자 받기') + '<button type="button" class="hq gear" id="smsGear" aria-label="받는 사람 설정"' + (smsOn ? '' : ' disabled') + '>' + GEAR_SVG + '</button>' +
         '<small class="m">' + (!smsOn ? '켜면 ⚙ 에서 받는 사람을 넣어요' : nC ? '받는 사람 ' + nC + '명' + (nAll > nC ? ' (꺼 둠 ' + (nAll - nC) + '명)' : '') : nAll ? '모두 꺼 둠 · ⚙ 에서 켜기' : '받는 사람 없음 · ⚙ 에서 추가') + '</small></div>' +
         '<button type="button" class="sw' + (on(o, 'sms') ? ' on' : '') + '" data-k="sms" aria-label="근무 문자 받기"></button></div>';
     }
@@ -585,7 +587,7 @@
     if (exs) exs.addEventListener('change', function () { var cur = read(), v = +exs.value, k = (window.__viewKey && window.__viewKey()) || ''; if (k) { cur.exM = cur.exM || {}; cur.exM[k] = v; } else cur.exN = v; write(cur); applyNow(); });
     document.getElementById('setClose').addEventListener('click', close);
     document.getElementById('setClose2').addEventListener('click', close);   // 맨 위 닫기(스크롤해도 위에 붙어 있음)
-    Array.prototype.forEach.call(back.querySelectorAll('.hq'), function (b) { b.addEventListener('click', function () { showHelp(b.getAttribute('data-hq')); }); });
+    Array.prototype.forEach.call(back.querySelectorAll('.hq[data-hq]'), function (b) { b.addEventListener('click', function () { showHelp(b.getAttribute('data-hq')); }); });
     document.getElementById('updBtn').addEventListener('click', checkUpdate);
     document.getElementById('purgeOpen').addEventListener('click', openPurge);
     document.getElementById('devBtn').addEventListener('click', function () {
