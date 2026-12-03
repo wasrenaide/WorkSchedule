@@ -338,7 +338,7 @@ h1{font-size:17px}
     <button class="ghost" id="themeBtn" type="button">라이트</button>
   </div>
   <section class="card" id="helpBox" hidden>
-    <small id="appVer" style="display:block;margin-bottom:6px;color:var(--muted)">버전 0.17.7</small>
+    <small id="appVer" style="display:block;margin-bottom:6px;color:var(--muted)">버전 0.17.8</small>
     <p class="note"><b>모드</b> 아래의 <b>계획 / 실행 / 계산</b> 버튼을 누르면 바로 그 모드로 바뀌어요. 달력은 항상 6줄로 보여서(5줄인 달은 아래가 비어요) 달을 넘겨도 아래 메뉴 위치가 그대로예요.<br>· 달 이동: 제목 양옆 ‹ › 버튼, 또는 달력을 <b>왼쪽으로 밀면 다음 달, 오른쪽으로 밀면 이전 달</b>로 넘어가요.<br><br>
     <b>계획</b> 앞으로의 근무 짜기<br>
     · 날짜를 누르면 근무시간이 1시간씩 바뀌어요. <b>▲ 올림</b>이면 +1시간, <b>▼ 내림</b>이면 -1시간(1~16시간, 운동 있는 날은 최대 15시간). 주말·공휴일은 첫 터치가 8시간이고, 1시간에서 내림하면 다시 쉬는 날이 돼요.<br>
@@ -357,7 +357,7 @@ h1{font-size:17px}
     · <b>월 초기화</b>도 같은 선택창이 떠요. 오늘부터 다시 시작하고 지난 날은 그대로예요. 오늘 이후 주말 근무·휴가(연차)·약속·일정(지정한 시간)을 넣어 뒀다면 <b>초기화해도 유지할 것</b>을 체크해서 골라요(기본은 모두 유지, 체크를 끄면 같이 지워져요). <b>이 달 전부 지우기</b>는 지난 날 기록까지 모두 지우고 설정 전 상태로 돌려요(한 번 더 확인해요).<br>· <b>7일 연속 근무</b>가 되면 아래 요약에 ⚠ 경고가 뜨고, 걸린 날짜 칸에 빨간 테두리가 보여요. 지난달에서 이어지거나 다음 달로 이어지는 경우도 알려줘요.<br><br>
     <b>실행</b> 오늘까지의 실제 기록<br>
     · 실행 모드에서는 <b>일정</b> 버튼이 꺼져 있어요. 휴가·교육·일정·시간연차는 계획 모드에서 바꿔요.<br>
-    · 지난 날과 오늘은 눌러서 시·분을 고쳐요. 운동 칸을 누르면 초록으로 반짝이는 ‘운동✓’로 바뀌어요(기록 없는 날도 가능). 실행 모드에서는 운동✓로만 바뀌고, 운동을 빼려면 계획 모드에서 그 칸을 눌러요. 오늘은 시간을 쓰기 전에도 운동 칸을 누를 수 있어요.<br>
+    · 지난 날과 오늘은 눌러서 고쳐요. 실행 모드로 들어오면 기본이 <b>▲ 올림</b>이라 누를 때마다 +1시간(<b>▼ 내림</b>이면 -1시간, 0~20시간)이고, <b>수기입력</b>을 켜면 돌림판으로 시·분을 직접 골라요. 운동 칸을 누르면 초록으로 반짝이는 ‘운동✓’로 바뀌어요(기록 없는 날도 가능). 실행 모드에서는 운동✓로만 바뀌고, 운동을 빼려면 계획 모드에서 그 칸을 눌러요. 오늘은 시간을 쓰기 전에도 운동 칸을 누를 수 있어요.<br>
     · 요약에 예상 합계와 차이가 나와요. 올림/내림은 쓰지 않아요.<br><br>
     <b>계산</b> 오늘 퇴근 시각 계산<br>
     · 출근·퇴근 시각을 누르면 돌림판이 열려요. 체류 4:30 이상 30분, 9:00 이상 1시간이 자동으로 빠지고, 제외시간은 그 위에 더 빼요. 제외시간은 <b>−10분 / +10분</b> 버튼으로 10분씩 바꾸고, 가운데 <b>직접 입력</b>을 누르면 시·분을 골라요(직접 입력한 값에서도 10분씩 바뀌어요).<br>
@@ -798,7 +798,7 @@ h1{font-size:17px}
     $('leaveMode').disabled=calcMode||(FILLUI&&runMode);   // 앱: 실행 모드에서는 일정(휴가·교육·일정·시간연차)을 바꾸지 않음
     $('leaveMode').hidden=$('handMode').hidden=$('dirBtn').hidden=$('resetEdits').hidden=ro();
     if(ro())setSync('보기 전용');else if($('sync').textContent==='보기 전용')setSync('')
-    $('dirBtn').textContent=dirDown?'▼ 내림':'▲ 올림';$('dirBtn').setAttribute('aria-pressed',dirDown);$('dirBtn').disabled=calcMode||runMode;   // 실행 모드는 시간을 돌림판으로 입력하므로 올림/내림 의미 없음
+    $('dirBtn').textContent=dirDown?'▼ 내림':'▲ 올림';$('dirBtn').setAttribute('aria-pressed',dirDown);$('dirBtn').disabled=calcMode;   // 실행 모드도 올림/내림(±1시간) 사용 가능
     if(calcMode){
       $('runMode').textContent='계산 모드';$('runMode').setAttribute('aria-pressed',true);syncModeSeg();
       $('handMode').disabled=true;
@@ -817,7 +817,7 @@ h1{font-size:17px}
     $('runMode').textContent=runMode?'실행 모드':'계획 모드';
     $('runMode').setAttribute('aria-pressed',runMode);
     syncModeSeg();
-    $('handMode').disabled=runMode;
+    $('handMode').disabled=false;   // 실행 모드에서도 수기입력(시·분 돌림판) 사용 가능
     $('resetEdits').textContent=calcMode?'입력 초기화':(FILLUI?'↶ 되돌리기':'수정 지우기');$('resetEdits').disabled=!!(FILLUI&&!calcMode&&!undoStack.length);$('resetMonth').textContent='월 초기화';$('resetMonth').hidden=calcMode||ro();
     var tm=0,warnEx=false,h='',b,r=buildPlan(ds,c.d,c.x,autoPrior(),cap,c.xf),msg='',okMsg=false,todayId=idOf(new Date());
     // 실행 모드: 지난 날(오늘 전)은 기록이 없으면 계획대로 미리 채워 두고, 눌러서 고치게 함
@@ -1028,7 +1028,11 @@ h1{font-size:17px}
     if(runMode){
       if(id>idOf(new Date())){setHint('앞으로의 날짜는 계획 모드에서 바꿔요.');return}
       if(code==='leave'){setHint(FILLUI?'휴가 날짜예요. 바꾸려면 계획 모드에서 일정 버튼을 켜고 눌러요.':'연차 날짜예요. 바꾸려면 연차·교육 버튼을 켜고 눌러요.');return}
-      openTime(id);return;
+      if(handMode){openTime(id);return}   // 수기입력: 시·분 돌림판
+      var rm=runBaseMin(id),rh=rm/60,nh=dirDown?(rm%60?Math.floor(rh):rh-1):(rm%60?Math.ceil(rh):rh+1);   // 터치: 올림 +1시간 / 내림 -1시간 (분이 있으면 먼저 정시로)
+      if(nh<0){setHint('최소 0시간이에요.');return}
+      if(nh>20){setHint('최대 20시간이에요.');return}
+      cur().a[id]=Math.round(nh*60);save();render();return;
     }
     if(id<idOf(new Date())){setHint('지난 날은 실행 모드에서 바꿔요.');return}   // 지난 날은 근무 기록이 없어도 계획 모드에서 바꾸지 않음
     if(handMode){openWheel(id);return}
@@ -1087,12 +1091,12 @@ h1{font-size:17px}
   $('dirBtn').addEventListener('click',function(){dirDown=!dirDown;render()});
   $('leaveMode').addEventListener('click',function(){setModes(!leaveMode,false)});
   $('handMode').addEventListener('click',function(){setModes(false,!handMode)});
-  $('runMode').addEventListener('click',function(){if(!runMode&&!calcMode){runMode=true}else if(runMode){runMode=false;if(!ro()){calcMode=true;lastDed=null}}else{calcMode=false;document.querySelector('.calc').classList.remove('dflash','dflash-g')}setModes(false,false);render()});   // 계획 → 실행 → 계산 → 계획
+  $('runMode').addEventListener('click',function(){if(!runMode&&!calcMode){runMode=true;dirDown=false}else if(runMode){runMode=false;if(!ro()){calcMode=true;lastDed=null}}else{calcMode=false;document.querySelector('.calc').classList.remove('dflash','dflash-g')}setModes(false,false);render()});   // 계획 → 실행 → 계산 → 계획
 
   $('modeSeg').addEventListener('click',function(e){
     var b=e.target.closest('button[data-mode]');if(!b||b.disabled)return;var m=b.dataset.mode;
     calcMode=false;runMode=false;
-    if(m==='run')runMode=true;else if(m==='calc'){if(ro())return;calcMode=true;lastDed=null}
+    if(m==='run'){runMode=true;dirDown=false}else if(m==='calc'){if(ro())return;calcMode=true;lastDed=null}
     document.querySelector('.calc').classList.remove('dflash','dflash-g');
     setModes(false,false);render();
   });
@@ -1269,12 +1273,16 @@ h1{font-size:17px}
     showSheet(titleOf(id),[hw,buildMinWheel(mm0,hw,firstNum,wheelItems.length-1)],[['시간','calc(25% + 34px)'],['분','calc(75% + 26px)']],false);
   }
   // 실행: 시 / 분
-  function openTime(id){
+  function runBaseMin(id){   // 실행 모드 입력의 시작값(분): 기록 → 계획 시간 → 8시간
     var c=cur(),m=dayMin(c,id);
     if(!(m>0)){
       var r=buildPlan(monthDays(),c.d,c.x,autoPrior(),capOf(monthDays().length),c.xf).rows[id];
       m=r?r.h*60:480;
     }
+    return m;
+  }
+  function openTime(id){
+    var c=cur(),m=runBaseMin(id);
     sheetMode='run';sheetId=id;
     var hs=[],ms=[],i;
     for(i=0;i<=20;i++)hs.push({l:String(i),v:i});
