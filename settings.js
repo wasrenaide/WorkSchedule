@@ -412,6 +412,7 @@
       '#calPop .csw{position:relative;width:40px;height:24px;flex:none;border-radius:12px;border:0!important;background:var(--line)!important;padding:0!important}#calPop .csw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}#calPop .csw.on{background:var(--accent)!important}#calPop .csw.on::after{left:19px}' +
       '#calPop .ct.off b,#calPop .ct.off span{opacity:.4}' +
       '#calPop .ctpick{display:block;width:100%;margin-top:6px;font:inherit;font-size:14px;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}' +
+      '#calPop label.ct{cursor:pointer}#calPop label.ct input{flex:none;width:20px;height:20px;margin:0}#calPop .cbtn{flex-wrap:wrap}' +
       '#calPop .ct.none{color:var(--muted);justify-content:center}' +
       '#calPop .cta{display:flex;gap:6px;margin-top:8px}#calPop .cta input{min-width:0;font:inherit;font-size:15px;padding:9px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}' +
       '#calPop .cta #ctName{flex:0 0 28%}#calPop .cta #ctTel{flex:1}#calPop .cta button{flex:none;font:inherit;font-size:14px;font-weight:700;padding:9px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent)}' +
@@ -515,23 +516,30 @@
   }, true);
   function openArrival() {
     var old = document.getElementById('calPop'); if (old) old.remove();
-    var cv = drawArrival(), e = document.createElement('div'), list = smsActive(), img = cv.toDataURL('image/png'), timer = null;
+    var cv = drawArrival(), e = document.createElement('div'), all = smsList(), img = cv.toDataURL('image/png'), timer = null;
     e.id = 'calPop';   // 캘린더 안내창과 같은 모양(CSS)을 씀
-    var rc = list.map(function (c) { return esc(c.n); }).join(', ');
+    // 등록한 연락처 전부를 체크박스로 보여 줌 (설정에서 '보내지 않음'으로 꺼 둔 사람은 처음에 체크 해제)
+    var rows = all.map(function (c, i) {
+      return '<label class="ct"><input type="checkbox" class="arrCk" data-i="' + i + '"' + (c.off ? '' : ' checked') + '><b>' + esc(c.n) + '</b><span>' + esc(c.t) + '</span></label>';
+    }).join('');
     e.innerHTML = '<div class="cbox"><h3>문자 보내기</h3><img id="arrImg" alt="집 도착 시간 이미지" style="width:100%;border-radius:8px;border:1px solid var(--line)">' +
-      '<p class="rcv"><b>받는 사람</b> ' + (rc || '없음 (' + GEAR_SVG + ' 설정 → 근무 문자 받기 ' + GEAR_SVG + ' 에서 추가하거나 켜 주세요)') + '</p>' +
-      '<p id="arrMsg" style="color:var(--muted);font-size:12px">보내기를 누르면 창이 닫히고, 맥미니가 바로 아이폰 문자(iMessage)로 보내요. 보내지면 가운데에 ‘보냈어요 ✓’가 잠깐 떠요.</p>' +
-      '<div class="cbtn"><button type="button" id="arrNo">닫기</button><button type="button" id="arrGo" class="pri"' + (list.length ? '' : ' disabled') + '>보내기</button></div></div>';
+      '<p class="rcv"><b>받는 사람</b> 고르기</p>' +
+      (all.length ? '<div class="ctl">' + rows + '</div>' : '<p class="rcv">등록된 연락처가 없어요. ' + GEAR_SVG + ' 설정 → 근무 문자 받기 ' + GEAR_SVG + ' 에서 추가해 주세요.</p>') +
+      '<p id="arrMsg" style="color:var(--muted);font-size:12px">체크한 사람에게 보내거나, 전체 보내기로 등록한 모두에게 보내요. 보내기를 누르면 창이 닫히고, 맥미니가 아이폰 문자(iMessage)로 보내요.</p>' +
+      '<div class="cbtn"><button type="button" id="arrNo">닫기</button><button type="button" id="arrAll"' + (all.length ? '' : ' disabled') + '>전체 보내기</button><button type="button" id="arrGo" class="pri"' + (all.length ? '' : ' disabled') + '>선택 보내기</button></div></div>';
     document.body.appendChild(e);
     document.getElementById('arrImg').src = img;
-    var go = document.getElementById('arrGo'), msg = document.getElementById('arrMsg');
+    var go = document.getElementById('arrGo'), goAll = document.getElementById('arrAll'), msg = document.getElementById('arrMsg');
+    function picked() { var r = []; e.querySelectorAll('.arrCk').forEach(function (k) { if (k.checked) r.push({ n: all[+k.dataset.i].n, t: all[+k.dataset.i].t }); }); return r; }
+    function sync() { go.disabled = !picked().length; }   // 아무도 안 골랐으면 '선택 보내기' 꺼 둠
+    e.addEventListener('change', sync); sync();
     function say(t, bad) { msg.textContent = t; msg.style.color = bad ? '#c62828' : 'var(--muted)'; }
     document.getElementById('arrNo').addEventListener('click', function () { clearTimeout(timer); e.remove(); });
-    go.addEventListener('click', function () {
+    function send(list) {
       var lg = cloudLogin(); if (!lg) { say('먼저 ☁ 서버 저장/불러오기에서 로그인해 주세요.', true); return; }
-      go.disabled = true; say('보내는 중…');
+      go.disabled = goAll.disabled = true; say('보내는 중…');
       calRpc('app_sms_request', { p_name: lg.name, p_pin: lg.pin, p_to: list, p_image: img }).then(function (r) {
-        if (!r || !r.ok) { go.disabled = false; say('요청하지 못했어요. ' + (SMS_ERR[r && r.error] || '서버에 문자 기능이 아직 준비되지 않았을 수 있어요.'), true); return; }
+        if (!r || !r.ok) { goAll.disabled = false; sync(); say('요청하지 못했어요. ' + (SMS_ERR[r && r.error] || '서버에 문자 기능이 아직 준비되지 않았을 수 있어요.'), true); return; }
         var id = r.id, t0 = Date.now();
         smsPing();   // 맥미니에 '새 요청' 실시간 신호(놓쳐도 맥미니가 5분마다 직접 확인)
         clearTimeout(timer); e.remove();   // 요청이 들어가면 창은 바로 닫고, 결과는 가운데 작은 알림으로
@@ -545,7 +553,9 @@
           }, 3000);
         })();
       });
-    });
+    }
+    go.addEventListener('click', function () { send(picked()); });   // 체크한 사람만
+    goAll.addEventListener('click', function () { send(all.map(function (c) { return { n: c.n, t: c.t }; })); });   // 등록한 전체
   }
   function swRow(name, k, on_) { return '<div class="it"><div class="t"><b>' + name + '</b>' + hq(name) + '</div><button type="button" class="sw' + (on_ ? ' on' : '') + '" data-k="' + k + '" aria-label="' + name + '"></button></div>'; }
   function build() {
