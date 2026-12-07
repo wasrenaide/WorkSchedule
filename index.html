@@ -338,7 +338,7 @@ h1{font-size:17px}
     <button class="ghost" id="themeBtn" type="button">라이트</button>
   </div>
   <section class="card" id="helpBox" hidden>
-    <small id="appVer" style="display:block;margin-bottom:6px;color:var(--muted)">버전 0.17.9</small>
+    <small id="appVer" style="display:block;margin-bottom:6px;color:var(--muted)">버전 0.17.10</small>
     <p class="note"><b>모드</b> 아래의 <b>계획 / 실행 / 계산</b> 버튼을 누르면 바로 그 모드로 바뀌어요. 달력은 항상 6줄로 보여서(5줄인 달은 아래가 비어요) 달을 넘겨도 아래 메뉴 위치가 그대로예요.<br>· 달 이동: 제목 양옆 ‹ › 버튼, 또는 달력을 <b>왼쪽으로 밀면 다음 달, 오른쪽으로 밀면 이전 달</b>로 넘어가요.<br><br>
     <b>계획</b> 앞으로의 근무 짜기<br>
     · 날짜를 누르면 근무시간이 1시간씩 바뀌어요. <b>▲ 올림</b>이면 +1시간, <b>▼ 내림</b>이면 -1시간(1~16시간, 운동 있는 날은 최대 15시간). 주말·공휴일은 첫 터치가 8시간이고, 1시간에서 내림하면 다시 쉬는 날이 돼요.<br>
@@ -798,7 +798,7 @@ h1{font-size:17px}
     $('leaveMode').disabled=calcMode||(FILLUI&&runMode);   // 앱: 실행 모드에서는 일정(휴가·교육·일정·시간연차)을 바꾸지 않음
     $('leaveMode').hidden=$('handMode').hidden=$('dirBtn').hidden=$('resetEdits').hidden=ro();
     if(ro())setSync('보기 전용');else if($('sync').textContent==='보기 전용')setSync('')
-    $('dirBtn').textContent=dirDown?'▼ 내림':'▲ 올림';$('dirBtn').setAttribute('aria-pressed',dirDown);$('dirBtn').disabled=calcMode||(runMode&&handMode);   // 실행 모드: 수기입력과 올림/내림은 둘 중 하나만(수기입력 켜면 올림/내림 비활성)
+    $('dirBtn').textContent=dirDown?'▼ 내림':'▲ 올림';$('dirBtn').setAttribute('aria-pressed',dirDown);$('dirBtn').disabled=calcMode||handMode;   // 수기입력과 올림/내림은 둘 중 하나만(수기입력 켜면 올림/내림 비활성) — 계획·실행 모드 공통
     if(calcMode){
       $('runMode').textContent='계산 모드';$('runMode').setAttribute('aria-pressed',true);syncModeSeg();
       $('handMode').disabled=true;
@@ -1086,11 +1086,11 @@ h1{font-size:17px}
   }
   function setModes(l,hd){
     leaveMode=l;handMode=hd;
-    $('leaveMode').setAttribute('aria-pressed',l);$('handMode').setAttribute('aria-pressed',hd);$('cal').classList.toggle('leavemode',l);setHint();
+    $('leaveMode').setAttribute('aria-pressed',l);$('handMode').setAttribute('aria-pressed',hd);$('cal').classList.toggle('leavemode',l);$('dirBtn').disabled=calcMode||hd;setHint();   // 올림/내림 버튼 상태도 같이 갱신
   }
   $('dirBtn').addEventListener('click',function(){dirDown=!dirDown;render()});
   $('leaveMode').addEventListener('click',function(){setModes(!leaveMode,false)});
-  $('handMode').addEventListener('click',function(){setModes(false,!handMode);if(runMode)render()});   // 실행 모드는 올림/내림 버튼 상태도 갱신
+  $('handMode').addEventListener('click',function(){setModes(false,!handMode)});
   $('runMode').addEventListener('click',function(){if(!runMode&&!calcMode){runMode=true;dirDown=false}else if(runMode){runMode=false;if(!ro()){calcMode=true;lastDed=null}}else{calcMode=false;document.querySelector('.calc').classList.remove('dflash','dflash-g')}setModes(false,false);render()});   // 계획 → 실행 → 계산 → 계획
 
   $('modeSeg').addEventListener('click',function(e){
