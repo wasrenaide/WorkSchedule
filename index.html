@@ -134,9 +134,11 @@ body.lowminb{--bg:#ffefd9}
 @keyframes slideInR{from{transform:translateX(-28px);opacity:.35}to{transform:none;opacity:1}}
 /* 달력 크게 보기: 달력 배경(빈 칸·요일 줄·여백)을 더블터치하면 달력만 화면 가득, 다시 더블터치하면 원래대로 */
 body.calzoom{overflow:hidden}
-body.calzoom .card.calc{position:fixed;inset:0;z-index:60;margin:0;border:0;border-radius:0;background:var(--bg);justify-content:flex-start;overflow-y:auto;
-  padding:calc(env(safe-area-inset-top,0px) + 10px) max(8px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 10px) max(8px,env(safe-area-inset-left,0px));
-  --ch:calc((100svh - 90px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) / var(--rows,5))}
+body.calzoom .app{position:fixed;inset:0;margin:0 auto;display:flex;flex-direction:column;background:var(--bg);overflow-y:auto;
+  padding-top:calc(env(safe-area-inset-top,0px) + 6px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
+body.calzoom .app>:not(header):not(.calc){display:none!important}   /* 윗줄(년월)과 달력만 남김 */
+body.calzoom .card.calc{flex:1;margin:0;border:0;background:var(--bg);
+  --ch:calc((100svh - 130px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) / var(--rows,5))}
 body.calzoom .card.calc .modebar,body.calzoom #modeSeg,body.calzoom #calcView,body.calzoom #modeHint{display:none!important}
 #cal.slideL{animation:slideInL .22s ease-out}#cal.slideR{animation:slideInR .22s ease-out}
 #fillBox{position:absolute;left:8px;right:8px;top:34px;bottom:60px;display:flex;align-items:center;justify-content:center;z-index:4;pointer-events:none}
@@ -212,7 +214,7 @@ h1{font-size:17px}
 /* ===== 화면 크기에 맞춰 키우기: 칸 높이는 (화면 높이 − 위·아래 영역) ÷ 줄 수, 폰은 최대 76px, 태블릿은 더 크게 ===== */
 :root{--chrome:200px;--cellmax:58px}
 .app{--ch:clamp(44px,calc((100svh - var(--chrome))/var(--rows,5)),var(--cellmax))}
-.cell{min-height:var(--ch);container-type:inline-size;--nf:min(calc(var(--ch)*.3 + 3px),50cqw)}
+.cell{min-height:var(--ch);container-type:inline-size;--nf:min(calc(var(--ch)*.3 + 3px),44cqw)}   /* 44cqw: '20:30'처럼 분 두 자리여도 칸 너비를 넘지 않게 */
 .cell .tm{font-size:var(--nf)}
 .cell .tm .dp{font-size:calc(var(--nf)*.45)}
 .cell small{font-size:max(9px,calc(var(--ch)*.13))}
@@ -344,7 +346,7 @@ h1{font-size:17px}
     <button class="ghost" id="themeBtn" type="button">라이트</button>
   </div>
   <section class="card" id="helpBox" hidden>
-    <small id="appVer" style="display:block;margin-bottom:6px;color:var(--muted)">버전 0.17.12</small>
+    <small id="appVer" style="display:block;margin-bottom:6px;color:var(--muted)">버전 0.17.13</small>
     <p class="note"><b>모드</b> 아래의 <b>계획 / 실행 / 계산</b> 버튼을 누르면 바로 그 모드로 바뀌어요. 달력은 항상 6줄로 보여서(5줄인 달은 아래가 비어요) 달을 넘겨도 아래 메뉴 위치가 그대로예요.<br>· 달 이동: 제목 양옆 ‹ › 버튼, 또는 달력을 <b>왼쪽으로 밀면 다음 달, 오른쪽으로 밀면 이전 달</b>로 넘어가요.<br><br>
     <b>계획</b> 앞으로의 근무 짜기<br>
     · 날짜를 누르면 근무시간이 1시간씩 바뀌어요. <b>▲ 올림</b>이면 +1시간, <b>▼ 내림</b>이면 -1시간(1~16시간, 운동 있는 날은 최대 15시간). 주말·공휴일은 첫 터치가 8시간이고, 1시간에서 내림하면 다시 쉬는 날이 돼요.<br>
@@ -452,10 +454,10 @@ h1{font-size:17px}
   function hue(h){var c=Math.min(Math.max(h,5),13);return Math.round(150-150*(c-5)/8)}
   function hmTxt(h){return h%1===0?h+'시간':(Math.floor(h)?Math.floor(h)+'시간 ':'')+Math.round((h%1)*60)+'분'}   // 4 → '4시간', 4.5 → '4시간 30분'
   function fmtHM(m){m=Math.round(m);return Math.floor(m/60)+':'+pad(m%60)}
-  // 모든 시간을 'NN.D' 고정 서식으로: 십의 자리가 0이면 투명 처리해 소수점 위치가 움직이지 않게 함
+  // 날짜 칸 시간을 'NN:MM'(시:분) 고정 서식으로: 십의 자리가 0이면 투명 처리해 ':' 위치가 움직이지 않게 함
   function splitHtml(m){
-    var v=Math.round(m/6)/10,t=v.toFixed(1),p=t.split('.'),ip=p[0];
-    return '<span class="tm">'+(ip.length<2?'<i class="z">0</i>':'')+ip+'<span class="dp">.'+p[1]+'</span></span>';
+    m=Math.round(m);var ip=String(Math.floor(m/60));
+    return '<span class="tm">'+(ip.length<2?'<i class="z">0</i>':'')+ip+'<span class="dp">:'+pad(m%60)+'</span></span>';
   }
   function fmtD(m){var v=Math.round(m/6)/10;return v%1===0?String(v):v.toFixed(1)}   // 분 → 소수 시간(10:30 → 10.5)
   function monthDays(){var n=new Date(vy,vm+1,0).getDate(),a=[];for(var i=1;i<=n;i++){var d=new Date(vy,vm,i);a.push({id:idOf(d),n:i,dow:d.getDay(),we:d.getDay()===0||d.getDay()===6})}return a}
